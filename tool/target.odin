@@ -17,6 +17,12 @@ TARGET_STRING := [Target]string{
     .WASM_WEBGL = "wasm_webgl",
 }
 
+Target_Error :: enum {
+    None,
+    Invalid,
+    Not_Implemented,
+}
+
 target_to_string :: proc(target: Target) -> string {
     return TARGET_STRING[target]
 }
@@ -49,8 +55,18 @@ get_target_exe_path :: proc (target: Target, exe_base: string) -> string {
     return join_path(BUILD_OUTPUT_DIR_PATH, target_to_string(target), exe_name)
 }
 
-run_target_from_enum :: proc(target: Target, exe_base: string, is_debug: bool = false) {
+run_target :: proc(target: Target, exe_base: string, is_debug: bool = false) -> (error: Target_Error) {
     if target == .NONE {
+        error = .Invalid
+
+        return
+    }
+
+    target_source_dir_path := get_target_source_dir_path(target)
+
+    if !os.exists(target_source_dir_path) {
+        error = .Not_Implemented
+
         return
     }
 
@@ -61,31 +77,26 @@ run_target_from_enum :: proc(target: Target, exe_base: string, is_debug: bool = 
     #partial switch target {
     case .SDL_GL, .SDL_D3D11:
         build_sdl(SDL_DIR_PATH, SDL_VERSION, target_output_dir_path)
-        run_odin(get_target_source_dir_path(target), get_target_exe_path(target, exe_base), is_debug)
+        run_odin(target_source_dir_path, get_target_exe_path(target, exe_base), is_debug)
     case:
         fmt.printfln("ERROR: '%s' target cannot be run", target_to_string(target))
     }
+
+    return
 }
 
-run_target_from_string :: proc(target_string: string, exe_base: string, is_debug: bool = false) {
-    target := target_from_string(target_string)
-
+build_target :: proc(target: Target, exe_base: string, is_debug: bool = false) -> (error: Target_Error) {
     if target == .NONE {
-        fmt.printfln("ERROR: '%s' is not a valid target", target_string)
+        error = .Invalid
 
         return
     }
 
-    run_target_from_enum(target, exe_base, is_debug)
-}
+    target_source_dir_path := get_target_source_dir_path(target)
 
-run_target :: proc{
-    run_target_from_enum,
-    run_target_from_string,
-}
+    if !os.exists(target_source_dir_path) {
+        error = .Not_Implemented
 
-build_target_from_enum :: proc(target: Target, exe_base: string, is_debug: bool = false) {
-    if target == .NONE {
         return
     }
 
@@ -96,25 +107,19 @@ build_target_from_enum :: proc(target: Target, exe_base: string, is_debug: bool 
     #partial switch target {
     case .SDL_GL, .SDL_D3D11:
         build_sdl(SDL_DIR_PATH, SDL_VERSION, target_output_dir_path)
-        build_odin(get_target_source_dir_path(target), get_target_exe_path(target, exe_base), is_debug)
+        build_odin(target_source_dir_path, get_target_exe_path(target, exe_base), is_debug)
     case .WASM_WEBGL:
-        build_wasm(get_target_source_dir_path(target), target_output_dir_path, exe_base, is_debug)
-    }
-}
-
-build_target_from_string :: proc(target_string: string, exe_base: string, is_debug: bool = false) {
-    target := target_from_string(target_string)
-
-    if target == .NONE {
-        fmt.printfln("ERROR: '%s' is not a valid target", target_string)
-
-        return
+        build_wasm(target_source_dir_path, target_output_dir_path, exe_base, is_debug)
     }
 
-    build_target_from_enum(target, exe_base, is_debug)
+    return
 }
 
-build_target :: proc{
-    build_target_from_enum,
-    build_target_from_string,
+print_target_error :: proc(error: Target_Error, target_string: string) {
+    #partial switch error {
+    case .Invalid:
+        fmt.printfln("ERROR: '%s' target is not valid", target_string)
+    case .Not_Implemented:
+        fmt.printfln("ERROR: '%s' target is not implemented", target_string)
+    }
 }

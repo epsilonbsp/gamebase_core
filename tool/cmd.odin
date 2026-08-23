@@ -2,6 +2,20 @@ package tool
 
 import "core:fmt"
 
+run_target_cmd :: proc(target_string: string, exe_base: string, is_debug: bool = false) {
+    print_target_error(
+        run_target(target_from_string(target_string), exe_base, is_debug),
+        target_string,
+    )
+}
+
+build_target_cmd :: proc(target_string: string, exe_base: string, is_debug: bool = false) {
+    print_target_error(
+        build_target(target_from_string(target_string), exe_base, is_debug),
+        target_string,
+    )
+}
+
 generate_font_cmd :: proc() {
     ttf_url := get_cli_arg(1)
     font_name := get_cli_arg(2)
