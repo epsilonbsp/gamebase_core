@@ -109,7 +109,7 @@ build_target :: proc(target: Target, exe_base: string, is_debug: bool = false) -
         build_sdl(SDL_DIR_PATH, SDL_VERSION, target_output_dir_path)
         build_odin(target_source_dir_path, get_target_exe_path(target, exe_base), is_debug)
     case .WASM_WEBGL:
-        build_wasm(target_source_dir_path, target_output_dir_path, exe_base, is_debug)
+        build_wasm(target_source_dir_path, target_output_dir_path, is_debug)
     }
 
     return
