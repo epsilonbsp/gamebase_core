@@ -4,33 +4,51 @@ import "core:fmt"
 import "core:os"
 
 MSDF_ATLAS_GEN_URL :: "https://github.com/Chlumsky/msdf-atlas-gen/releases/download/v1.4/msdf-atlas-gen-1.4-win64.zip"
-MSDF_ATLAS_GEN_ZIP_NAME :: "msdf-atlas-gen.zip"
-MSDF_ATLAS_GEN_EXE_NAME :: "msdf-atlas-gen.exe"
+MSDF_ATLAS_GEN_DIR_PATH :: BUILD_VENDOR_DIR_PATH + "/msdf_atlas_gen"
+MSDF_ATLAS_GEN_ZIP_PATH :: MSDF_ATLAS_GEN_DIR_PATH + "/msdf_atlas_gen.zip"
+MSDF_ATLAS_GEN_EXE_PATH :: MSDF_ATLAS_GEN_DIR_PATH + "/msdf_atlas_gen.exe"
 
-generate_font :: proc(ttf_url: string, name: string, output_dir_path: string, log: bool = true) -> bool {
-    assert(ODIN_OS == .Windows, "generate_font() is not supported on your OS")
+download_msdf_atlas_gen :: proc(log: bool = true) -> bool {
+    os.make_directory_all(MSDF_ATLAS_GEN_DIR_PATH)
 
-    os.make_directory_all(BUILD_BIN_DIR_PATH)
-    os.make_directory_all(BUILD_TEMP_DIR_PATH)
-    os.make_directory_all(output_dir_path)
-
-    msdf_atlas_gen_exe_path := join_path(BUILD_BIN_DIR_PATH, MSDF_ATLAS_GEN_EXE_NAME)
-
-    if !os.exists(msdf_atlas_gen_exe_path) {
-        msdf_atlas_gen_zip_path := join_path(BUILD_BIN_DIR_PATH, MSDF_ATLAS_GEN_ZIP_NAME)
-
-        if !download_file(MSDF_ATLAS_GEN_URL, msdf_atlas_gen_zip_path, log) {
+    if !os.exists(MSDF_ATLAS_GEN_EXE_PATH) {
+        if !download_file(MSDF_ATLAS_GEN_URL, MSDF_ATLAS_GEN_ZIP_PATH, log) {
             return false
         }
 
-        defer os.remove(msdf_atlas_gen_zip_path)
+        defer os.remove(MSDF_ATLAS_GEN_ZIP_PATH)
 
-        if !unpack_file(msdf_atlas_gen_zip_path, BUILD_BIN_DIR_PATH, 1, log) {
+        if !unpack_file(MSDF_ATLAS_GEN_ZIP_PATH, MSDF_ATLAS_GEN_DIR_PATH, 1, log) {
+            return false
+        }
+
+        OLD_PATH :: MSDF_ATLAS_GEN_DIR_PATH + "/msdf-atlas-gen.exe"
+        NEW_PATH :: MSDF_ATLAS_GEN_EXE_PATH
+
+        error := os.rename(OLD_PATH, NEW_PATH)
+
+        if error != nil {
+            if log {
+                fmt.printfln("ERROR: Failed to rename file from '%s' to '%s'", OLD_PATH, NEW_PATH)
+            }
+
             return false
         }
     }
 
+    return true
+}
+
+generate_font :: proc(ttf_url: string, name: string, output_dir_path: string, log: bool = true) -> bool {
+    assert(ODIN_OS == .Windows, "generate_font() is not supported on your OS")
+
+    if !download_msdf_atlas_gen() {
+        return false
+    }
+
     ttf_path := join_path(BUILD_TEMP_DIR_PATH, join_filename(name, "ttf"))
+
+    os.make_directory_all(BUILD_TEMP_DIR_PATH)
 
     if !download_file(ttf_url, ttf_path, log) {
         return false
@@ -38,8 +56,10 @@ generate_font :: proc(ttf_url: string, name: string, output_dir_path: string, lo
 
     defer os.remove(ttf_path)
 
+    os.make_directory_all(output_dir_path)
+
     ok := run_command(
-        msdf_atlas_gen_exe_path,
+        MSDF_ATLAS_GEN_EXE_PATH,
         "-font", ttf_path,
         "-type", "mtsdf",
         "-format", "png",

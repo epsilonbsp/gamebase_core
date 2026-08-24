@@ -2,7 +2,6 @@ package tool
 
 BUILD_DIR_PATH :: "_build"
 BUILD_OUTPUT_DIR_PATH :: BUILD_DIR_PATH + "/output"
-BUILD_BIN_DIR_PATH :: BUILD_DIR_PATH + "/bin"
 BUILD_TEMP_DIR_PATH :: BUILD_DIR_PATH + "/temp"
 BUILD_VENDOR_DIR_PATH :: BUILD_DIR_PATH + "/vendor"
 
