@@ -275,6 +275,12 @@ play_music: proc(handle: Sound_Handle)
 stop_music: proc()
 set_music_volume: proc(volume: f32)
 
+get_window_size_f32 :: proc() -> [2]f32 {
+    window_size := get_window_size()
+
+    return {f32(window_size.x), f32(window_size.y)}
+}
+
 get_scancode_name :: proc(scancode: Scancode) -> string {
     switch scancode {
     case .A: return "A"
