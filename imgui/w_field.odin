@@ -9,8 +9,8 @@ field_setup :: proc(position: [2]f32, row_width: f32, label_size: [2]f32, input_
     label_width := label_size.x > 0 ? label_size.x + style.label_gap : 0
 
     input_size = {
-        (row_width - f32(input_count - 1) * style.field_box.gap.x - label_width) / f32(input_count),
-        style.field_text.line_height + style.field_box.padding.top + style.field_box.padding.bottom,
+        (row_width - f32(input_count - 1) * style.field_gap.x - label_width) / f32(input_count),
+        style.field_text.line_height + style.field_padding.top + style.field_padding.bottom,
     }
 
     row_size = {row_width, max(label_size.y, input_size.y)}

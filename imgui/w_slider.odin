@@ -51,8 +51,8 @@ slider_element :: proc($T: typeid, position: [2]f32, size: [2]f32, id: rawptr, v
     text_info := imd.get_text_info(text, font, style.field_text.font_size, style.field_text.line_height)
     text_position := get_rect_box_center(position, size)
 
-    content_position := get_rect_padding_position(position, style.field_box.border)
-    content_size := get_rect_padding_space(size, style.field_box.border)
+    content_position := get_rect_padding_position(position, style.field_border)
+    content_size := get_rect_padding_space(size, style.field_border)
     fill_t := vmax > vmin ? clamp(f32((f64(result) - f64(vmin)) / f64(vmax - vmin)), 0, 1) : 0
 
     imd.draw_2d_rect_tl(position, size, border_color)
@@ -71,7 +71,7 @@ slider_n :: proc($T: typeid, $N: int, label: string, value: ^[N]T, vmin: T, vmax
     row_size, input_position, input_size, label_position := field_setup(box.cursor, get_box_remaining_width(box^), text_info.size, N)
 
     for i in 0 ..< N {
-        position := input_position + {(input_size.x + style.field_box.gap.x) * f32(i), 0}
+        position := input_position + {(input_size.x + style.field_gap.x) * f32(i), 0}
 
         value[i] = slider_element(T, position, input_size, rawptr(&value[i]), value[i], vmin, vmax, step, format)
     }

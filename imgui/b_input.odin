@@ -102,7 +102,7 @@ input_handle_mouse :: proc(id: rawptr, position: [2]f32, size: [2]f32) -> (is_fo
     is_focused = is_input_focused(id)
 
     font := get_font(style.field_text.font_weight)
-    text_origin_x := get_rect_content_position(position, style.field_box.padding, style.field_box.border).x
+    text_origin_x := get_rect_content_position(position, style.field_padding, style.field_border).x
     ss := input_state.scroll_start
 
     if was_button_pressed(._1) {

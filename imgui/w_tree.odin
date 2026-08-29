@@ -42,8 +42,8 @@ begin_tree :: proc(title: string) -> bool {
         push_box(make_box(
             origin = box.cursor,
             size = {box_size.x, 0},
-            padding = style.tree_body_box.padding,
-            gap = style.tree_body_box.gap,
+            padding = style.tree_body_padding,
+            gap = style.tree_body_gap,
         ))
     }
 

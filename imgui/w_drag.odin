@@ -52,7 +52,7 @@ drag_element :: proc($T: typeid, position: [2]f32, size: [2]f32, id: rawptr, val
     text_position := get_rect_box_center(position, size)
 
     imd.draw_2d_rect_tl(position, size, border_color)
-    imd.draw_2d_rect_tl(get_rect_padding_position(position, style.field_box.border), get_rect_padding_space(size, style.field_box.border), box_color)
+    imd.draw_2d_rect_tl(get_rect_padding_position(position, style.field_border), get_rect_padding_space(size, style.field_border), box_color)
     imd.draw_2d_text(text_position, text, font, style.field_text.font_size, style.field_text.line_height, text_color, text_info)
 
     return result
@@ -66,7 +66,7 @@ drag_n :: proc($T: typeid, $N: int, label: string, value: ^[N]T, speed: f32, vmi
     row_size, input_position, input_size, label_position := field_setup(box.cursor, get_box_remaining_width(box^), text_info.size, N)
 
     for i in 0 ..< N {
-        position := input_position + {(input_size.x + style.field_box.gap.x) * f32(i), 0}
+        position := input_position + {(input_size.x + style.field_gap.x) * f32(i), 0}
 
         value[i] = drag_element(T, position, input_size, rawptr(&value[i]), value[i], f64(speed), vmin, vmax, format)
     }

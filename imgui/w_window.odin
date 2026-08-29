@@ -6,9 +6,9 @@ begin_window :: proc(position: [2]f32, size: [2]f32) {
     push_box(make_box(
         origin = position,
         size = size,
-        border = style.window_box.border,
-        padding = style.window_box.padding,
-        gap = style.window_box.gap,
+        border = style.window_border,
+        padding = style.window_padding,
+        gap = style.window_gap,
     ))
 
     box := get_box()

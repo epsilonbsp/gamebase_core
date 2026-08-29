@@ -1,11 +1,5 @@
 package imgui
 
-Box_Style :: struct {
-    border: Inset,
-    padding: Inset,
-    gap: [2]f32,
-}
-
 Text_Style :: struct {
     font_size: f32,
     line_height: f32,
@@ -19,7 +13,9 @@ Action_Color :: struct {
 }
 
 Style :: struct {
-    window_box: Box_Style,
+    window_border: Inset,
+    window_padding: Inset,
+    window_gap: [2]f32,
     window_box_color: u32,
     window_border_color: u32,
 
@@ -35,7 +31,9 @@ Style :: struct {
     label_text: Text_Style,
     label_color: u32,
 
-    field_box: Box_Style,
+    field_border: Inset,
+    field_padding: Inset,
+    field_gap: [2]f32,
     field_text: Text_Style,
     field_box_color: Action_Color,
     field_border_color: Action_Color,
@@ -57,7 +55,8 @@ Style :: struct {
 
     tree_head_padding: Inset,
     tree_head_text: Text_Style,
-    tree_body_box: Box_Style,
+    tree_body_padding: Inset,
+    tree_body_gap: [2]f32,
     tree_head_color: Action_Color,
     tree_head_text_color: Action_Color
 }
@@ -77,11 +76,9 @@ get_action_color :: proc(action_state: Action_State, action_color: Action_Color)
 
 get_default_style :: proc() -> Style {
     return {
-        window_box = {
-            border = make_inset(all = 2),
-            padding = make_inset(all = 4),
-            gap = {2, 2}
-        },
+        window_border = make_inset(all = 2),
+        window_padding = make_inset(all = 4),
+        window_gap = {2, 2},
         window_box_color = 0x1e1e1eff,
         window_border_color = 0x111111ff,
 
@@ -116,11 +113,9 @@ get_default_style :: proc() -> Style {
         },
         label_color = 0xddccccff,
 
-        field_box = {
-            border = make_inset(all = 1),
-            padding = make_inset(all = 4),
-            gap = {2, 2},
-        },
+        field_border = make_inset(all = 1),
+        field_padding = make_inset(all = 4),
+        field_gap = {2, 2},
         field_text = {
             font_size = 12,
             line_height = 18,
@@ -190,10 +185,8 @@ get_default_style :: proc() -> Style {
             line_height = 18,
             font_weight = .Regular,
         },
-        tree_body_box = {
-            padding = make_inset(8, 0, 0, 4),
-            gap = {2, 2}
-        },
+        tree_body_padding = make_inset(8, 0, 0, 4),
+        tree_body_gap = {2, 2},
         tree_head_color = {
             none = 0x1e1e1eff,
             hover = 0x783c3cff,

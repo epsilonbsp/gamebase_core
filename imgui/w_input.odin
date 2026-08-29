@@ -22,11 +22,11 @@ input_draw :: proc(position: [2]f32, size: [2]f32, is_focused: bool, text: strin
 
     font := get_font(style.field_text.font_weight)
 
-    box_position := get_rect_padding_position(position, style.field_box.border)
-    box_size := get_rect_padding_space(size, style.field_box.border)
+    box_position := get_rect_padding_position(position, style.field_border)
+    box_size := get_rect_padding_space(size, style.field_border)
 
-    content_position := get_rect_content_position(position, style.field_box.padding, style.field_box.border)
-    content_size := get_rect_content_space(size, style.field_box.padding, style.field_box.border)
+    content_position := get_rect_content_position(position, style.field_padding, style.field_border)
+    content_size := get_rect_content_space(size, style.field_padding, style.field_border)
 
     ss := input_state.scroll_start
 
@@ -98,7 +98,7 @@ input_text :: proc(label: string, buffer: []u8, length: ^int) {
         input_state.buffer_len = copy_len
 
         font := get_font(style.field_text.font_weight)
-        text_origin_x := get_rect_content_position(input_position, style.field_box.padding, style.field_box.border).x
+        text_origin_x := get_rect_content_position(input_position, style.field_padding, style.field_border).x
 
         input_state.cursor = input_cursor_at_x(string(input_state.buffer[:copy_len]), font, style.field_text.font_size, text_origin_x, get_mouse_position().x)
         input_state.selection_start = input_state.cursor
@@ -155,7 +155,7 @@ input_element :: proc($T: typeid, position: [2]f32, size: [2]f32, id: rawptr, va
         input_state.buffer_len = len(buffer_str)
 
         font := get_font(style.field_text.font_weight)
-        text_origin_x := get_rect_content_position(position, style.field_box.padding, style.field_box.border).x
+        text_origin_x := get_rect_content_position(position, style.field_padding, style.field_border).x
 
         input_state.cursor = input_cursor_at_x(buffer_str, font, style.field_text.font_size, text_origin_x, get_mouse_position().x)
         input_state.selection_start = input_state.cursor
@@ -218,7 +218,7 @@ input_n :: proc($T: typeid, $N: int, label: string, value: ^[N]T, format: string
     row_size, input_position, input_size, label_position := field_setup(box.cursor, get_box_remaining_width(box^), text_info.size, N)
 
     for i in 0 ..< N {
-        position := input_position + {(input_size.x + style.field_box.gap.x) * f32(i), 0}
+        position := input_position + {(input_size.x + style.field_gap.x) * f32(i), 0}
 
         value[i] = input_element(T, position, input_size, rawptr(&value[i]), value[i], format)
     }
