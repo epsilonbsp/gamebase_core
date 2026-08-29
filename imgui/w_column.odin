@@ -16,5 +16,5 @@ end_column :: proc() {
 get_column_width :: proc(division: int) -> f32 {
     box := get_box()
 
-    return get_box_remaining_width(box) / f32(division)
+    return get_box_remaining_width(box^) / f32(division)
 }

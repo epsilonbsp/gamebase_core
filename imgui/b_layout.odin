@@ -1,33 +1,31 @@
 package imgui
 
+get_cursor :: proc() -> [2]f32 {
+    return get_box().cursor
+}
+
 advance_cursor :: proc(size: [2]f32) {
-    if box := get_box_pointer(); box != nil {
-        advance_box_cursor(box, size)
-    }
+    advance_box_cursor(get_box(), size)
 }
 
 same_row :: proc() {
-    if box := get_box_pointer(); box != nil {
-        restore_box_row(box)
-    }
+    restore_box_row(get_box())
 }
 
 wrap_row :: proc() {
-    if box := get_box_pointer(); box != nil {
-        wrap_box_row(box)
-    }
+    wrap_box_row(get_box())
 }
 
 indent :: proc(amount: f32) {
-    if box := get_box_pointer(); box != nil {
-        box.indent += amount
-        box.cursor.x += amount
-    }
+    box := get_box()
+
+    box.indent += amount
+    box.cursor.x += amount
 }
 
 unindent :: proc(amount: f32) {
-    if box := get_box_pointer(); box != nil {
-        box.indent -= amount
-        box.cursor.x -= amount
-    }
+    box := get_box()
+
+    box.indent -= amount
+    box.cursor.x -= amount
 }

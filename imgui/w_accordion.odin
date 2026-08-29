@@ -9,7 +9,7 @@ accordion :: proc(title: string) -> bool {
     font := get_font(style.accordion_text.font_weight)
     text_info := imd.get_text_info(title, font, style.accordion_text.font_size, style.accordion_text.line_height)
 
-    box_size := [2]f32{get_box_remaining_width(box), text_info.size.y + style.accordion_padding.bottom + style.accordion_padding.top}
+    box_size := [2]f32{get_box_remaining_width(box^), text_info.size.y + style.accordion_padding.bottom + style.accordion_padding.top}
     icon_size := text_info.size.y * 0.5
     icon_center := box.cursor + {style.accordion_padding.left + icon_size / 2, -box_size.y / 2}
     text_position := icon_center + {icon_size, 0}

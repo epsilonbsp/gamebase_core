@@ -63,7 +63,7 @@ drag_n :: proc($T: typeid, $N: int, label: string, value: ^[N]T, speed: f32, vmi
     font := get_font(style.label_text.font_weight)
     text_info := imd.get_text_info(label, font, style.label_text.font_size, style.label_text.line_height)
 
-    row_size, input_position, input_size, label_position := field_setup(box.cursor, get_box_remaining_width(box), text_info.size, N)
+    row_size, input_position, input_size, label_position := field_setup(box.cursor, get_box_remaining_width(box^), text_info.size, N)
 
     for i in 0 ..< N {
         position := input_position + {(input_size.x + style.field_box.gap.x) * f32(i), 0}

@@ -84,7 +84,7 @@ input_text :: proc(label: string, buffer: []u8, length: ^int) {
     label_font := get_font(style.label_text.font_weight)
     label_text_info := imd.get_text_info(label, label_font, style.label_text.font_size, style.label_text.line_height)
 
-    row_size, input_position, input_size, label_position := field_setup(box.cursor, get_box_remaining_width(box), label_text_info.size, 1)
+    row_size, input_position, input_size, label_position := field_setup(box.cursor, get_box_remaining_width(box^), label_text_info.size, 1)
 
     id := rawptr(raw_data(buffer))
     is_focused, was_just_focused, was_just_unfocused := input_handle_mouse(id, input_position, input_size)
@@ -215,7 +215,7 @@ input_n :: proc($T: typeid, $N: int, label: string, value: ^[N]T, format: string
     font := get_font(style.label_text.font_weight)
     text_info := imd.get_text_info(label, font, style.label_text.font_size, style.label_text.line_height)
 
-    row_size, input_position, input_size, label_position := field_setup(box.cursor, get_box_remaining_width(box), text_info.size, N)
+    row_size, input_position, input_size, label_position := field_setup(box.cursor, get_box_remaining_width(box^), text_info.size, N)
 
     for i in 0 ..< N {
         position := input_position + {(input_size.x + style.field_box.gap.x) * f32(i), 0}

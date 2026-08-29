@@ -14,7 +14,7 @@ begin_window :: proc(position: [2]f32, size: [2]f32) {
     box := get_box()
 
     imd.draw_2d_rect_tl(position, size, style.window_border_color)
-    imd.draw_2d_rect_tl(get_box_padding_origin(box), get_box_padding_space(box), style.window_box_color)
+    imd.draw_2d_rect_tl(get_box_padding_origin(box^), get_box_padding_space(box^), style.window_box_color)
 }
 
 end_window :: proc() {
