@@ -142,10 +142,34 @@ set_proj_view :: proc(projection: matrix[4, 4]f32, view: matrix[4, 4]f32) {
     drawer.command.view = view
 }
 
-set_clip_rect :: proc(clip_rect: Rect) {
+set_clip_rect_base :: proc(clip_rect: Rect) {
     if drawer.command.clip_rect != clip_rect {
         add_command()
     }
 
     drawer.command.clip_rect = clip_rect
+}
+
+set_clip_rect_xywh_i32 :: proc(x: i32, y: i32, w: i32, h: i32) {
+    set_clip_rect_base({x, y, w, h})
+}
+
+set_clip_rect_xywh_f32 :: proc(x: f32, y: f32, w: f32, h: f32) {
+    set_clip_rect_base({i32(x), i32(y), i32(w), i32(h)})
+}
+
+set_clip_rect_vec_i32 :: proc(position: [2]i32, size: [2]i32) {
+    set_clip_rect_base({position.x, position.y, size.x, size.y})
+}
+
+set_clip_rect_vec_f32 :: proc(position: [2]f32, size: [2]f32) {
+    set_clip_rect_base({i32(position.x), i32(position.y), i32(size.x), i32(size.y)})
+}
+
+set_clip_rect :: proc {
+    set_clip_rect_base,
+    set_clip_rect_xywh_i32,
+    set_clip_rect_xywh_f32,
+    set_clip_rect_vec_i32,
+    set_clip_rect_vec_f32,
 }
