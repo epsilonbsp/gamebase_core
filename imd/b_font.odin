@@ -189,7 +189,7 @@ load_font_from_bytes :: proc(json_data: []u8, png_data: []u8) -> (font: Font, ok
     return
 }
 
-unload_font :: proc(font: Font) {
+unload_font :: proc(font: ^Font) {
     delete(font.glyphs)
     renderer.delete_texture(font.texture)
 }

@@ -1,9 +1,11 @@
 package imgui
 
+import imd "../imd"
+
 Text_Style :: struct {
     font_size: f32,
     line_height: f32,
-    font_weight: Font_Weight,
+    font_weight: imd.Font_Weight,
 }
 
 Action_Color :: struct {

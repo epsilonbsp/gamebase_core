@@ -41,13 +41,10 @@ base_drawer: struct {
     vertices_start: i32,
     vertices_end: i32,
 
-    fonts: [Base_Font]Font,
-
     vertex_buffer: renderer.Buffer_Handle,
     vertex_spec: renderer.Vertex_Spec_Handle,
 
-    main_texture: renderer.Texture_Handle,
-    main_sampler: renderer.Sampler_Handle,
+    sampler: renderer.Sampler_Handle,
 
     default_shader: renderer.Shader_Handle,
     grid_shader: renderer.Shader_Handle,
@@ -81,60 +78,7 @@ base_interface :: Buffer_Interface{
         }
 
         init_textures :: proc() {
-            atlas_image := create_image(BASE_ATLAS_SIZE, BASE_ATLAS_SIZE)
-            defer delete_image(atlas_image)
-
-            shelf_packer: Shelf_Packer
-            init_shelf_packer(&shelf_packer, BASE_ATLAS_SIZE, BASE_ATLAS_SIZE)
-
-            font_images: [Base_Font]Image
-
-            base_drawer.fonts[.Light], _ = load_font_spec_from_bytes(#load("assets/fonts/light.json"))
-            font_images[.Light], _ = load_png_image_from_bytes(#load("assets/fonts/light.png"))
-
-            base_drawer.fonts[.Regular], _ = load_font_spec_from_bytes(#load("assets/fonts/regular.json"))
-            font_images[.Regular], _ = load_png_image_from_bytes(#load("assets/fonts/regular.png"))
-
-            base_drawer.fonts[.Regular_Italic], _ = load_font_spec_from_bytes(#load("assets/fonts/regular_italic.json"))
-            font_images[.Regular_Italic], _ = load_png_image_from_bytes(#load("assets/fonts/regular_italic.png"))
-
-            base_drawer.fonts[.Medium], _ = load_font_spec_from_bytes(#load("assets/fonts/medium.json"))
-            font_images[.Medium], _ = load_png_image_from_bytes(#load("assets/fonts/medium.png"))
-
-            base_drawer.fonts[.Bold], _ = load_font_spec_from_bytes(#load("assets/fonts/bold.json"))
-            font_images[.Bold], _ = load_png_image_from_bytes(#load("assets/fonts/bold.png"))
-
-            for style in Base_Font {
-                font := &base_drawer.fonts[style]
-                image := font_images[style]
-
-                rect, ok := pack_shelf_rect(&shelf_packer, image.width, image.height)
-
-                assert(ok, "failed to pack batch atlas")
-
-                blit_image(&atlas_image, image, rect.x, rect.y)
-
-                for &glyph in font.glyphs {
-                    if !glyph.has_shape {
-                        continue
-                    }
-
-                    glyph.uv.left = (f32(rect.x) + glyph.uv.left * f32(font.width)) / f32(atlas_image.width)
-                    glyph.uv.right = (f32(rect.x) + glyph.uv.right * f32(font.width)) / f32(atlas_image.width)
-                    glyph.uv.top = (f32(rect.y) + glyph.uv.top * f32(font.height)) / f32(atlas_image.height)
-                    glyph.uv.bottom = (f32(rect.y) + glyph.uv.bottom * f32(font.height)) / f32(atlas_image.height)
-                }
-            }
-
-            atlas_sprite := create_sprite_from_bytes(atlas_image.width, atlas_image.height, atlas_image.data)
-
-            for style in Base_Font {
-                base_drawer.fonts[style].texture = atlas_sprite.texture
-            }
-
-            base_drawer.main_texture = atlas_sprite.texture
-
-            base_drawer.main_sampler = renderer.create_sampler({
+            base_drawer.sampler = renderer.create_sampler({
                 min_filter = .Linear,
                 mag_filter = .Linear,
                 wrap_u = .Clamp,
@@ -190,7 +134,7 @@ base_interface :: Buffer_Interface{
 
         for i in 0 ..< command.textures_len {
             renderer.bind_texture(command.textures[i], u32(i))
-            renderer.bind_sampler(base_drawer.main_sampler, u32(i))
+            renderer.bind_sampler(base_drawer.sampler, u32(i))
         }
 
         renderer.bind_shader(command.shader)
@@ -222,8 +166,4 @@ base_interface :: Buffer_Interface{
 add_base_vertex :: proc(vertex: ..Base_Vertex) {
     append(&base_drawer.vertices, ..vertex)
     base_drawer.vertices_end = i32(len(base_drawer.vertices))
-}
-
-get_base_font :: proc(font: Base_Font) -> ^Font {
-    return &base_drawer.fonts[font]
 }
