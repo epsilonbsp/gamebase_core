@@ -142,7 +142,7 @@ set_proj_view :: proc(projection: matrix[4, 4]f32, view: matrix[4, 4]f32) {
     drawer.command.view = view
 }
 
-set_batch_clip_rect :: proc(clip_rect: Rect) {
+set_clip_rect :: proc(clip_rect: Rect) {
     if drawer.command.clip_rect != clip_rect {
         add_command()
     }
