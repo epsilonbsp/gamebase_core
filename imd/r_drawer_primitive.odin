@@ -54,17 +54,22 @@ primitive_drawer: struct {
     ranges: [Primitive_Type]Primitive_Range,
     vertex_count: u32,
 
+    shader: renderer.Shader_Handle,
+
     main_texture: renderer.Texture_Handle,
     main_sampler: renderer.Sampler_Handle,
 
     instance_buffer: renderer.Buffer_Handle,
     vertex_spec: renderer.Vertex_Spec_Handle,
-
-    shader: renderer.Shader_Handle,
 }
 
 primitive_interface :: Buffer_Interface{
     init = proc() {
+        init_shaders :: proc() {
+            primitive_drawer.shader = renderer.load_shader("imd_primitive")
+            renderer.set_shader_uniformt(primitive_drawer.shader, "u_texture", i32(0))
+        }
+
         init_instance_buffer :: proc() {
             primitive_drawer.instances = make([dynamic]Primitive_Instance, 0, PRIMITIVE_INSTANCE_CAP)
 
@@ -134,11 +139,6 @@ primitive_interface :: Buffer_Interface{
                 wrap_u = .Clamp,
                 wrap_v = .Clamp,
             })
-        }
-
-        init_shaders :: proc() {
-            primitive_drawer.shader = renderer.load_shader("imd_primitive")
-            renderer.set_shader_uniformt(primitive_drawer.shader, "u_texture", i32(0))
         }
 
         init_shaders()

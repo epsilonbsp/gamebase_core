@@ -44,17 +44,22 @@ wire_drawer: struct {
     ranges: [Wire_Type]Wire_Range,
     vertex_count: u32,
 
+    shader: renderer.Shader_Handle,
+
     main_texture: renderer.Texture_Handle,
     main_sampler: renderer.Sampler_Handle,
 
     instance_buffer: renderer.Buffer_Handle,
     vertex_spec: renderer.Vertex_Spec_Handle,
-
-    shader: renderer.Shader_Handle,
 }
 
 wire_interface :: Buffer_Interface{
     init = proc() {
+        init_shaders :: proc() {
+            wire_drawer.shader = renderer.load_shader("imd_wire")
+            renderer.set_shader_uniformt(wire_drawer.shader, "u_texture", i32(0))
+        }
+
         init_instance_buffer :: proc() {
             wire_drawer.instances = make([dynamic]Wire_Instance, 0, WIRE_INSTANCE_CAP)
 
@@ -120,11 +125,6 @@ wire_interface :: Buffer_Interface{
                 wrap_u = .Clamp,
                 wrap_v = .Clamp,
             })
-        }
-
-        init_shaders :: proc() {
-            wire_drawer.shader = renderer.load_shader("imd_wire")
-            renderer.set_shader_uniformt(wire_drawer.shader, "u_texture", i32(0))
         }
 
         init_shaders()

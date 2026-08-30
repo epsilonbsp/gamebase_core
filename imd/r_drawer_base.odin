@@ -4,13 +4,6 @@ import renderer "../renderer"
 
 BASE_VERTEX_CAP :: 32768
 
-BASE_ATLAS_SIZE :: 2048
-BASE_WHITE_RECT :: 4
-BASE_WHITE_UV :: [2]f32{
-    f32(BASE_WHITE_RECT) / 2 / f32(BASE_ATLAS_SIZE),
-    f32(BASE_WHITE_RECT) / 2 / f32(BASE_ATLAS_SIZE),
-}
-
 Base_Mode :: enum u32 {
     Default,
     Text,
@@ -28,30 +21,35 @@ Base_Vertex :: struct {
     params1: [4]f32,
 }
 
-Base_Font :: enum {
-    Light,
-    Regular,
-    Regular_Italic,
-    Medium,
-    Bold,
-}
-
 base_drawer: struct {
     vertices: [dynamic]Base_Vertex,
     vertices_start: i32,
     vertices_end: i32,
 
+    default_shader: renderer.Shader_Handle,
+    grid_shader: renderer.Shader_Handle,
+
     vertex_buffer: renderer.Buffer_Handle,
     vertex_spec: renderer.Vertex_Spec_Handle,
 
     sampler: renderer.Sampler_Handle,
-
-    default_shader: renderer.Shader_Handle,
-    grid_shader: renderer.Shader_Handle,
 }
 
 base_interface :: Buffer_Interface{
     init = proc() {
+        init_shaders :: proc() {
+            texture_units: [TEXTURE_SLOT_CAP]i32
+
+            for i in 0 ..< TEXTURE_SLOT_CAP {
+                texture_units[i] = i32(i)
+            }
+
+            base_drawer.default_shader = renderer.load_shader("imd_base_default")
+            renderer.set_shader_uniform(base_drawer.default_shader, "u_texture[0]", &texture_units[0])
+
+            base_drawer.grid_shader = renderer.load_shader("imd_base_grid")
+        }
+
         init_buffers :: proc() {
             base_drawer.vertices = make([dynamic]Base_Vertex, 0, BASE_VERTEX_CAP)
 
@@ -84,19 +82,6 @@ base_interface :: Buffer_Interface{
                 wrap_u = .Clamp,
                 wrap_v = .Clamp,
             })
-        }
-
-        init_shaders :: proc() {
-            texture_units: [TEXTURE_SLOT_CAP]i32
-
-            for i in 0 ..< TEXTURE_SLOT_CAP {
-                texture_units[i] = i32(i)
-            }
-
-            base_drawer.default_shader = renderer.load_shader("imd_base_default")
-            renderer.set_shader_uniform(base_drawer.default_shader, "u_texture[0]", &texture_units[0])
-
-            base_drawer.grid_shader = renderer.load_shader("imd_base_grid")
         }
 
         init_shaders()
