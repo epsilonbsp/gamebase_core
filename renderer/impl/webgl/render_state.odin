@@ -92,8 +92,11 @@ set_cull_mode :: proc(mode: renderer.Cull_Mode) {
 
 set_clip_rect :: proc(enabled: bool, x: i32 = 0, y: i32 = 0, width: i32 = 0, height: i32 = 0) {
     if enabled {
+        viewport: [4]i32
+        gl.GetParameter4i(gl.VIEWPORT, &viewport.x, &viewport.y, &viewport.z, &viewport.w)
+
         gl.Enable(gl.SCISSOR_TEST)
-        gl.Scissor(x, y, width, height)
+        gl.Scissor(x, viewport.w - height + y, width, height)
     } else {
         gl.Disable(gl.SCISSOR_TEST)
     }

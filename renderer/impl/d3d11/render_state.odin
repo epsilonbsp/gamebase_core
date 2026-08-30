@@ -293,9 +293,9 @@ set_clip_rect :: proc(enabled: bool, x: i32 = 0, y: i32 = 0, width: i32 = 0, hei
     if enabled {
         rect := d3d11.RECT{
             left = x,
-            top = y,
+            top = -y,
             right = x + width,
-            bottom = y + height,
+            bottom = -y + height,
         }
 
         state.device_context->RSSetScissorRects(1, &rect)
