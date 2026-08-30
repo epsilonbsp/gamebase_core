@@ -64,11 +64,15 @@ slider_element :: proc($T: typeid, position: [2]f32, size: [2]f32, id: rawptr, v
 }
 
 slider_n :: proc($T: typeid, $N: int, label: string, value: ^[N]T, vmin: T, vmax: T, step: T, format: string) where T == i32 || T == f32 {
+    advance_cursor()
+
     box := get_box()
+    cursor := get_cursor()
+
     font := get_font(style.label_text.font_weight)
     text_info := imd.get_text_info(label, font, style.label_text.font_size, style.label_text.line_height)
 
-    row_size, input_position, input_size, label_position := field_setup(box.cursor, get_box_remaining_width(box^), text_info.size, N)
+    row_size, input_position, input_size, label_position := field_setup(cursor, get_box_remaining_width(box^), text_info.size, N)
 
     for i in 0 ..< N {
         position := input_position + {(input_size.x + style.field_gap.x) * f32(i), 0}
@@ -80,7 +84,7 @@ slider_n :: proc($T: typeid, $N: int, label: string, value: ^[N]T, vmin: T, vmax
         imd.draw_2d_text_tl(label_position, label, font, style.label_text.font_size, style.label_text.line_height, style.label_color, text_info)
     }
 
-    advance_cursor(row_size)
+    set_prev_size(row_size)
 }
 
 slider_int :: proc(label: string, value: ^i32, vmin: i32, vmax: i32, step: i32 = 0, format: string = "%d") {

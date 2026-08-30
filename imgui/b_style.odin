@@ -63,6 +63,29 @@ Style :: struct {
     tree_head_text_color: Action_Color
 }
 
+Style_Var :: struct {
+    pointer: rawptr,
+    value: union {
+        i32,
+        u32,
+        f32,
+        Inset,
+        Action_Color,
+        Text_Style,
+    },
+}
+
+style: Style
+style_vars: [dynamic]Style_Var
+
+init_style :: proc() {
+    style = get_default_style()
+}
+
+destroy_style :: proc() {
+    delete(style_vars)
+}
+
 get_action_color :: proc(action_state: Action_State, action_color: Action_Color) -> u32 {
     switch action_state {
     case .None:
@@ -202,8 +225,34 @@ get_default_style :: proc() -> Style {
     }
 }
 
-style: Style
+push_style_var :: proc(pointer: ^$T, value: T) where T == i32 || T == u32 || T == f32 || T == Inset || T == Action_Color || T == Text_Style {
+    append(&style_vars, Style_Var{
+        pointer = pointer,
+        value = pointer^,
+    })
 
-init_style :: proc() {
-    style = get_default_style()
+    pointer^ = value
+}
+
+pop_style_var :: proc() {
+    if len(style_vars) == 0 {
+        return
+    }
+
+    var := pop(&style_vars)
+
+    switch v in var.value {
+    case i32:
+        (^i32)(var.pointer)^ = v
+    case u32:
+        (^u32)(var.pointer)^ = v
+    case f32:
+        (^f32)(var.pointer)^ = v
+    case Inset:
+        (^Inset)(var.pointer)^ = v
+    case Action_Color:
+        (^Action_Color)(var.pointer)^ = v
+    case Text_Style:
+        (^Text_Style)(var.pointer)^ = v
+    }
 }

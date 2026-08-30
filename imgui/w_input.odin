@@ -80,11 +80,14 @@ input_draw :: proc(position: [2]f32, size: [2]f32, is_focused: bool, text: strin
 }
 
 input_text :: proc(label: string, buffer: []u8, length: ^int) {
+    advance_cursor()
+
     box := get_box()
+    cursor := get_cursor()
     label_font := get_font(style.label_text.font_weight)
     label_text_info := imd.get_text_info(label, label_font, style.label_text.font_size, style.label_text.line_height)
 
-    row_size, input_position, input_size, label_position := field_setup(box.cursor, get_box_remaining_width(box^), label_text_info.size, 1)
+    row_size, input_position, input_size, label_position := field_setup(cursor, get_box_remaining_width(box^), label_text_info.size, 1)
 
     id := rawptr(raw_data(buffer))
     is_focused, was_just_focused, was_just_unfocused := input_handle_mouse(id, input_position, input_size)
@@ -135,7 +138,7 @@ input_text :: proc(label: string, buffer: []u8, length: ^int) {
         imd.draw_2d_text_tl(label_position, label, label_font, style.label_text.font_size, style.label_text.line_height, style.label_color, label_text_info)
     }
 
-    advance_cursor(row_size)
+    set_prev_size(row_size)
 }
 
 input_element :: proc($T: typeid, position: [2]f32, size: [2]f32, id: rawptr, value: T, format: string) -> T where T == i32 || T == f32 {
@@ -211,11 +214,15 @@ input_element :: proc($T: typeid, position: [2]f32, size: [2]f32, id: rawptr, va
 }
 
 input_n :: proc($T: typeid, $N: int, label: string, value: ^[N]T, format: string) where T == i32 || T == f32 {
+    advance_cursor()
+
     box := get_box()
+    cursor := get_cursor()
+
     font := get_font(style.label_text.font_weight)
     text_info := imd.get_text_info(label, font, style.label_text.font_size, style.label_text.line_height)
 
-    row_size, input_position, input_size, label_position := field_setup(box.cursor, get_box_remaining_width(box^), text_info.size, N)
+    row_size, input_position, input_size, label_position := field_setup(cursor, get_box_remaining_width(box^), text_info.size, N)
 
     for i in 0 ..< N {
         position := input_position + {(input_size.x + style.field_gap.x) * f32(i), 0}
@@ -227,7 +234,7 @@ input_n :: proc($T: typeid, $N: int, label: string, value: ^[N]T, format: string
         imd.draw_2d_text_tl(label_position, label, font, style.label_text.font_size, style.label_text.line_height, style.label_color, text_info)
     }
 
-    advance_cursor(row_size)
+    set_prev_size(row_size)
 }
 
 input_int :: proc(label: string, value: ^i32, format: string = "%d") {

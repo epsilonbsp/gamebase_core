@@ -10,7 +10,7 @@ init :: proc() {
 }
 
 destroy :: proc() {
-
+    destroy_style()
 }
 
 being_frame :: proc() {
@@ -23,6 +23,7 @@ being_frame :: proc() {
     push_box(make_box(
         origin = {},
         size = window_size,
+        item_gap = 2,
     ))
 }
 

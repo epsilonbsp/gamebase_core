@@ -1,31 +1,84 @@
 package imgui
 
-get_cursor :: proc() -> [2]f32 {
-    return get_box().cursor
+layout: struct {
+    boxes: [dynamic]Box,
+    is_same_row: bool,
 }
 
-advance_cursor :: proc(size: [2]f32) {
-    advance_box_cursor(get_box(), size)
+get_box :: proc() -> ^Box {
+    return &layout.boxes[len(layout.boxes) - 1]
+}
+
+push_box :: proc(box: Box) -> ^Box {
+    append(&layout.boxes, box)
+
+    return get_box()
+}
+
+pop_box :: proc() -> Box {
+    if len(layout.boxes) <= 1 {
+        return {}
+    }
+
+    advance_cursor()
+
+    box := pop(&layout.boxes)
+
+    size := get_box_size_from_content(&box)
+    box.size.x = box.size.x >= 0 ? box.size.x : size.x
+    box.size.y = box.size.y >= 0 ? box.size.y : size.y
+
+    set_prev_size(box.size)
+
+    return box
+}
+
+clear_boxes :: proc() {
+    clear(&layout.boxes)
+}
+
+set_layout :: proc(layout: Box_Layout) {
+    box := get_box()
+
+    box.layout = layout
+}
+
+get_cursor :: proc() -> [2]f32 {
+    return get_box_cursor(get_box())
+}
+
+advance_cursor :: proc() {
+    box := get_box()
+
+    if layout.is_same_row {
+        box.layout = .Horizontal
+    }
+
+    advance_box_cursor(box)
+
+    if layout.is_same_row {
+        box.layout = .Vertical
+        layout.is_same_row = false
+    }
+}
+
+set_prev_size :: proc(prev_size: [2]f32) {
+    box := get_box()
+
+    box.prev_size = prev_size
 }
 
 same_row :: proc() {
-    restore_box_row(get_box())
+    layout.is_same_row = true
 }
 
 wrap_row :: proc() {
-    wrap_box_row(get_box())
-}
-
-indent :: proc(amount: f32) {
     box := get_box()
+    layout := box.layout
 
-    box.indent += amount
-    box.cursor.x += amount
-}
+    box.layout = .Vertical
 
-unindent :: proc(amount: f32) {
-    box := get_box()
+    advance_cursor()
 
-    box.indent -= amount
-    box.cursor.x -= amount
+    box.layout = layout
 }

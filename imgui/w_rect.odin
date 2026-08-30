@@ -3,9 +3,11 @@ package imgui
 import imd "../imd"
 
 rect :: proc(size: [2]f32, color: u32) {
-    box := get_box()
+    advance_cursor()
 
-    imd.draw_2d_rect_tl(box.cursor, size, color)
+    cursor := get_cursor()
 
-    advance_cursor(size)
+    imd.draw_2d_rect_tl(cursor, size, color)
+
+    set_prev_size(size)
 }
