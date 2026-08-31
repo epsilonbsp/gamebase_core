@@ -51,8 +51,10 @@ load_font_family :: proc(family: ^Font_Family, specs: [Font_Weight]Font, images:
 
     atlas_sprite := create_sprite_from_bytes(atlas_image.width, atlas_image.height, atlas_image.data)
 
-    for weight in Font_Weight {
-        family.fonts[weight].texture = atlas_sprite.texture
+    for &font in family.fonts {
+        font.width = ATLAS_SIZE
+        font.height = ATLAS_SIZE
+        font.texture = atlas_sprite.texture
     }
 
     return true
