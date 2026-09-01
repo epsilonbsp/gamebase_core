@@ -86,6 +86,14 @@ destroy_style :: proc() {
     delete(style_vars)
 }
 
+make_action_color :: proc(default: u32) -> Action_Color {
+    return {
+        none = default,
+        hover = default,
+        active = default,
+    }
+}
+
 get_action_color :: proc(action_state: Action_State, action_color: Action_Color) -> u32 {
     switch action_state {
     case .None:

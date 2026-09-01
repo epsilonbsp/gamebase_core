@@ -7,20 +7,13 @@ button :: proc(label: string) -> bool {
 
     cursor := get_cursor()
 
-    font := get_font(style.button_text.font_weight)
-    text_info := imd.get_text_info(label, font, style.button_text.font_size, style.button_text.line_height)
-    button_size := get_rect_box_size(text_info.size, style.button_padding)
-    text_position := get_rect_content_position(cursor, style.button_padding)
+    text_info := get_text_info(label, style.button_text)
 
-    action_state := get_rect_action_state(cursor, button_size)
+    size, action_state := draw_box(cursor, text_info.size, style.button_box_color, .Content, style.button_padding, {}, {})
 
-    box_color := get_action_color(action_state, style.button_box_color)
-    text_color := get_action_color(action_state, style.button_text_color)
+    draw_text(get_rect_content_position(cursor, style.button_padding), label, style.button_text, get_action_color(action_state, style.button_text_color), text_info)
 
-    imd.draw_2d_rect_tl(cursor, button_size, box_color)
-    imd.draw_2d_text_tl(text_position, label, font, style.button_text.font_size, style.button_text.line_height, text_color, text_info)
-
-    set_prev_size(button_size)
+    set_prev_size(size)
 
     return action_state != .None && was_button_released(._1)
 }
