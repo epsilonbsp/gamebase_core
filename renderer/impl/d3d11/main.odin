@@ -8,6 +8,9 @@ import dxgi "vendor:directx/dxgi"
 import renderer "../.."
 
 state: struct {
+    hwnd: win32.HWND,
+    size: [2]i32,
+
     device: ^d3d11.IDevice,
     device_context: ^d3d11.IDeviceContext,
 
@@ -57,7 +60,24 @@ create_back_buffer_views :: proc(width: i32, height: i32) {
     state.device->CreateDepthStencilView(depth_texture, nil, &state.back_buffer_dsv)
 }
 
-init :: proc(hwnd: win32.HWND, width: i32, height: i32) {
+get_hwnd_size :: proc(hwnd: win32.HWND) -> (width: i32, height: i32) {
+    client_rect: win32.RECT
+
+    win32.GetClientRect(hwnd, &client_rect)
+
+    width = i32(client_rect.right - client_rect.left)
+    height = i32(client_rect.bottom - client_rect.top)
+
+    return
+}
+
+init :: proc(hwnd: win32.HWND) {
+    state.hwnd = hwnd
+
+    width, height := get_hwnd_size(hwnd)
+
+    state.size = {width, height}
+
     feature_levels := [1]d3d11.FEATURE_LEVEL{._11_0}
     feature_level: d3d11.FEATURE_LEVEL
 
@@ -149,13 +169,27 @@ init :: proc(hwnd: win32.HWND, width: i32, height: i32) {
 }
 
 present :: proc() {
+    check_resize()
+
     swap_chain->Present(1, {})
+}
+
+check_resize :: proc() {
+    width, height := get_hwnd_size(state.hwnd)
+
+    if width == state.size.x && height == state.size.y {
+        return
+    }
+
+    resize(width, height)
 }
 
 resize :: proc(width: i32, height: i32) {
     if width <= 0 || height <= 0 {
         return
     }
+
+    state.size = {width, height}
 
     state.device_context->OMSetRenderTargets(0, nil, nil)
 
