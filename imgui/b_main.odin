@@ -13,7 +13,7 @@ destroy :: proc() {
     destroy_style()
 }
 
-being_frame :: proc() {
+begin_frame :: proc() {
     window_size := platform.get_window_size_f32()
 
     imd.set_proj_view(imd.get_screen_projection(window_size), imd.get_identity_view())
