@@ -10,6 +10,7 @@ import temp "../"
 init :: proc() {
     imd.init()
     temp.init()
+    fmt.println(size_of(temp.Block))
 }
 
 destroy :: proc() {
@@ -32,35 +33,28 @@ step :: proc() {
 
     temp.begin()
 
-    temp.begin_flow(
+    temp.begin_grid(
         box = temp.make_box(
             position = {},
-            size = {200, 200}
+            size = {300, 300}
         ),
         cursor = temp.make_cursor(.Horizontal),
         direction = .Horizontal,
         align_content_x = .Center,
         align_content_y = .Center,
+        align_items_x = .Center,
+        align_items_y = .Center,
         item_gap = 4,
-        is_wrap = true,
+        cell_count = 4,
         identifier = "Flow"
     )
 
     temp.rect({80, 20}, 0xff0000ff)
-    temp.rect({60, 20}, 0xff0000ff)
-    temp.rect({40, 20}, 0xff0000ff)
-    temp.rect({60, 20}, 0xff0000ff)
-    temp.rect({60, 20}, 0xff0000ff)
-    temp.rect({60, 20}, 0xff0000ff)
-    temp.rect({60, 20}, 0xff0000ff)
-    temp.rect({60, 20}, 0xff0000ff)
-    temp.rect({60, 20}, 0xff0000ff)
-    temp.rect({60, 20}, 0xff0000ff)
-    temp.rect({60, 20}, 0xff0000ff)
-    temp.rect({60, 20}, 0xff0000ff)
-    temp.rect({60, 20}, 0xff0000ff)
-    temp.rect({60, 20}, 0xff0000ff)
-    temp.rect({60, 20}, 0xff0000ff)
+    temp.rect({90, 30}, 0xff0000ff)
+    temp.rect({60, 40}, 0xff0000ff)
+    temp.rect({80, 30}, 0xff0000ff)
+    temp.rect({60, 40}, 0xff0000ff)
+    temp.rect({40, 70}, 0xff0000ff)
 
     block := temp.get_block()
     imd.draw_2d_rect_tl(block.box.position, block.box.size, 0xffffff44)
