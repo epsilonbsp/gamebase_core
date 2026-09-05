@@ -16,6 +16,8 @@ Block_Align :: enum {
     Center,
     End,
     Space_Between,
+    Space_Around,
+    Space_Evenly,
 }
 
 Block :: struct {
@@ -38,12 +40,14 @@ Block_Stride :: struct {
     size: f32,
     next_size: f32,
     item_count: i32,
+    next_item_count: i32,
 }
 
 Block_State :: struct {
     content_size: [2]f32,
-    strides: [dynamic]Block_Stride,
     item_count: i32,
+    next_item_count: i32,
+    strides: [dynamic]Block_Stride,
 }
 
 make_block :: proc(
@@ -84,7 +88,11 @@ wrap_block_cursor :: proc(block: ^Block) -> [2]f32 {
     return wrap_cursor(&block.cursor, block.cursor.direction == .Horizontal ? block.cell_gap.y : block.cell_gap.x)
 }
 
-get_block_state_stride_size :: proc(block_state: ^Block_State, index: i32) -> f32 {
+increase_block_item_count :: proc(block_state: ^Block_State) {
+    block_state.next_item_count += 1
+}
+
+get_block_stride_size :: proc(block_state: ^Block_State, index: i32) -> f32 {
     if index < 0 || int(index) >= len(block_state.strides) {
         return 0
     }
@@ -92,7 +100,7 @@ get_block_state_stride_size :: proc(block_state: ^Block_State, index: i32) -> f3
     return block_state.strides[index].size
 }
 
-set_block_state_stride_size :: proc(block_state: ^Block_State, index: i32, stride_size: f32) {
+set_block_stride_size :: proc(block_state: ^Block_State, index: i32, stride_size: f32) {
     if int(index) >= len(block_state.strides) {
         resize(&block_state.strides, index + 1)
     }
@@ -100,9 +108,33 @@ set_block_state_stride_size :: proc(block_state: ^Block_State, index: i32, strid
     block_state.strides[index].next_size = max(block_state.strides[index].next_size, stride_size)
 }
 
-commit_block_state_stride_sizes :: proc(block_state: ^Block_State) {
+get_block_stride_item_count :: proc(block_state: ^Block_State, index: i32) -> i32 {
+    if index < 0 || int(index) >= len(block_state.strides) {
+        return 0
+    }
+
+    return block_state.strides[index].item_count
+}
+
+increase_block_stride_item_count :: proc(block_state: ^Block_State, index: i32) {
+    if int(index) >= len(block_state.strides) {
+        resize(&block_state.strides, index + 1)
+    }
+
+    block_state.strides[index].next_item_count += 1
+}
+
+commit_block :: proc(block_state: ^Block_State, content_size: [2]f32) {
+    block_state.content_size = content_size
+
+    block_state.item_count = block_state.next_item_count
+    block_state.next_item_count = 0
+
     for &stride in block_state.strides {
         stride.size = stride.next_size
         stride.next_size = 0
+
+        stride.item_count = stride.next_item_count
+        stride.next_item_count = 0
     }
 }

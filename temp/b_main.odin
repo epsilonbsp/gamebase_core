@@ -15,8 +15,6 @@ destroy :: proc() {
 begin :: proc() {
     window_size := platform.get_window_size_f32()
 
-    imd.set_proj_view(imd.get_screen_projection(window_size), imd.get_identity_view())
-
     layout.root_block = make_block(
         box = make_box(
             position = {},
@@ -28,6 +26,8 @@ begin :: proc() {
     )
 
     clear_layout()
+
+    imd.set_proj_view(imd.get_screen_projection(window_size), imd.get_identity_view())
 }
 
 end :: proc() {

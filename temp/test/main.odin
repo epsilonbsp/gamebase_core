@@ -35,13 +35,13 @@ step :: proc() {
     temp.begin_block(
         box = temp.make_box(
             position = {0, 0},
-            size = {}
+            size = {300, 300}
         ),
         cursor = temp.make_cursor(.Horizontal),
-        type = .Flow,
+        type = .Flex,
         direction = .Horizontal,
         cell_gap = 4,
-        align_content_x = .Center,
+        align_content_x = .Space_Evenly,
         align_content_y = .Center,
         align_items_x = .Center,
         align_items_y = .Center,
@@ -64,8 +64,6 @@ step :: proc() {
     imd.draw_2d_rect_tl(block.box.position, block.box.size, 0xffffff44)
 
     temp.end_block()
-
-    temp.rect({70, 40}, 0xff0000ff, "7")
 
     temp.end()
 }
