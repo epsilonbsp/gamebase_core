@@ -19,12 +19,13 @@ begin :: proc() {
 
     clear_layout()
 
-    begin_flow(
+    begin_block(
         box = make_box(
             position = {},
             size = window_size,
         ),
-        item_gap = 4,
+        type = .Flow,
+        cell_gap = 4,
     )
 }
 

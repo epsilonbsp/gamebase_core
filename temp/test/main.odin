@@ -1,6 +1,5 @@
 package temp_test
 
-import "vendor:directx/d3d11"
 import "core:fmt"
 import imd "../../imd"
 import platform "../../platform"
@@ -33,28 +32,32 @@ step :: proc() {
 
     temp.begin()
 
-    temp.begin_grid(
+    temp.begin_block(
         box = temp.make_box(
-            position = {},
+            position = {80, -80},
             size = {300, 300}
         ),
         cursor = temp.make_cursor(.Horizontal),
+        type = .Flex,
         direction = .Horizontal,
+        cell_gap = 4,
         align_content_x = .Center,
         align_content_y = .Center,
         align_items_x = .Center,
         align_items_y = .Center,
-        item_gap = 4,
-        cell_count = 4,
-        identifier = "Flow"
+        is_auto_wrap = true,
+        stride_length = 2,
+        identifier = "Flow",
     )
 
-    temp.rect({80, 20}, 0xff0000ff)
-    temp.rect({90, 30}, 0xff0000ff)
-    temp.rect({60, 40}, 0xff0000ff)
-    temp.rect({80, 30}, 0xff0000ff)
-    temp.rect({60, 40}, 0xff0000ff)
-    temp.rect({40, 70}, 0xff0000ff)
+    mouse_pos := platform.get_mouse_position()
+
+    temp.rect({clamp(mouse_pos.x, 10, 120), clamp(mouse_pos.y, 10, 120)}, 0xff0000ff, "1")
+    temp.rect({80, 20}, 0xff0000ff, "2")
+    temp.rect({60, 40}, 0xff0000ff, "3")
+    temp.rect({80, 30}, 0xff0000ff, "4")
+    temp.rect({clamp(mouse_pos.x, 10, 120), clamp(mouse_pos.y, 10, 120)}, 0xff0000ff, "5")
+    temp.rect({70, 40}, 0xff0000ff, "6")
 
     block := temp.get_block()
     imd.draw_2d_rect_tl(block.box.position, block.box.size, 0xffffff44)

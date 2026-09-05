@@ -22,20 +22,25 @@ Block :: struct {
     cursor: Cursor,
     type: Block_Type,
     direction: Block_Direction,
+    cell_gap: [2]f32,
     align_content_x: Block_Align,
     align_content_y: Block_Align,
     align_items_x: Block_Align,
     align_items_y: Block_Align,
-    item_gap: [2]f32,
-    is_wrap: bool,
-    cell_count: i32,
+    is_auto_wrap: bool,
+    stride_length: i32,
     identifier: string,
     grid: [2]i32,
 }
 
+Block_Stride :: struct {
+    size: f32,
+    next_size: f32,
+}
+
 Block_State :: struct {
     content_size: [2]f32,
-    stride_sizes: [dynamic]f32,
+    strides: [dynamic]Block_Stride,
 }
 
 make_block :: proc(
@@ -43,13 +48,13 @@ make_block :: proc(
     cursor: Cursor = {},
     type: Block_Type = .Flow,
     direction: Block_Direction = .Horizontal,
+    cell_gap: [2]f32 = {},
     align_content_x: Block_Align = .Start,
     align_content_y: Block_Align = .Start,
     align_items_x: Block_Align = .Start,
     align_items_y: Block_Align = .Start,
-    item_gap: [2]f32 = {},
-    is_wrap: bool = false,
-    cell_count: i32 = 1,
+    is_auto_wrap: bool = false,
+    stride_length: i32 = 1,
     identifier: string = "",
 ) -> Block {
     return {
@@ -57,38 +62,44 @@ make_block :: proc(
         cursor = cursor,
         type = type,
         direction = direction,
+        cell_gap = cell_gap,
         align_content_x = align_content_x,
         align_content_y = align_content_y,
         align_items_x = align_items_x,
         align_items_y = align_items_y,
-        item_gap = item_gap,
-        is_wrap = is_wrap,
-        cell_count = cell_count,
+        is_auto_wrap = is_auto_wrap,
+        stride_length = stride_length,
         identifier = identifier,
     }
 }
 
-advance_block_cursor :: proc(block: ^Block, item_size: [2]f32) {
-    advance_cursor(&block.cursor, item_size, block.cursor.direction == .Horizontal ? block.item_gap.x : block.item_gap.y)
+advance_block_cursor :: proc(block: ^Block, item_size: [2]f32, cell_size: [2]f32) {
+    advance_cursor(&block.cursor, item_size, cell_size, block.cursor.direction == .Horizontal ? block.cell_gap.x : block.cell_gap.y)
 }
 
 wrap_block_cursor :: proc(block: ^Block) -> [2]f32 {
-    return wrap_cursor(&block.cursor, block.cursor.direction == .Horizontal ? block.item_gap.y : block.item_gap.x)
+    return wrap_cursor(&block.cursor, block.cursor.direction == .Horizontal ? block.cell_gap.y : block.cell_gap.x)
 }
 
 get_block_state_stride_size :: proc(block_state: ^Block_State, index: i32) -> f32 {
-    if index < 0 || int(index) >= len(block_state.stride_sizes) {
+    if index < 0 || int(index) >= len(block_state.strides) {
         return 0
     }
 
-    return block_state.stride_sizes[index]
+    return block_state.strides[index].size
 }
 
 set_block_state_stride_size :: proc(block_state: ^Block_State, index: i32, stride_size: f32) {
-    if int(index) >= len(block_state.stride_sizes) {
-        resize(&block_state.stride_sizes, index + 1)
+    if int(index) >= len(block_state.strides) {
+        resize(&block_state.strides, index + 1)
     }
 
-    block_state.stride_sizes[index] = stride_size
+    block_state.strides[index].next_size = max(block_state.strides[index].next_size, stride_size)
 }
 
+commit_block_state_stride_sizes :: proc(block_state: ^Block_State) {
+    for &stride in block_state.strides {
+        stride.size = stride.next_size
+        stride.next_size = 0
+    }
+}

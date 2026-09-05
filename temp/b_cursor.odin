@@ -18,36 +18,40 @@ make_cursor :: proc(direction: Cursor_Direction) -> Cursor {
     }
 }
 
-advance_cursor :: proc(cursor: ^Cursor, item_size: [2]f32, item_gap: f32) {
+reset_cursor :: proc(cursor: ^Cursor) {
+    cursor^ = {}
+}
+
+advance_cursor :: proc(cursor: ^Cursor, item_size: [2]f32, cell_size: [2]f32, cell_gap: f32) {
     switch cursor.direction {
     case .Horizontal:
-        if item_size.x == 0 {
+        if cell_size.x == 0 {
             return
         }
 
-        cursor.total_size.x = max(cursor.total_size.x, cursor.position.x + item_size.x)
-        cursor.total_size.y = max(cursor.total_size.y, -cursor.position.y + item_size.y)
+        cursor.total_size.x = max(cursor.total_size.x, cursor.position.x + cell_size.x)
+        cursor.total_size.y = max(cursor.total_size.y, -cursor.position.y + cell_size.y)
 
-        cursor.position.x += item_size.x + item_gap
+        cursor.position.x += cell_size.x + cell_gap
 
         cursor.stride_size.x += item_size.x
         cursor.stride_size.y = max(cursor.stride_size.y, item_size.y)
     case .Vertical:
-        if item_size.y == 0 {
+        if cell_size.y == 0 {
             return
         }
 
-        cursor.total_size.x = max(cursor.total_size.x, cursor.position.x + item_size.x)
-        cursor.total_size.y = max(cursor.total_size.y, -cursor.position.y + item_size.y)
+        cursor.total_size.x = max(cursor.total_size.x, cursor.position.x + cell_size.x)
+        cursor.total_size.y = max(cursor.total_size.y, -cursor.position.y + cell_size.y)
 
-        cursor.position.y -= item_size.y + item_gap
+        cursor.position.y -= cell_size.y + cell_gap
 
         cursor.stride_size.x = max(cursor.stride_size.x, item_size.x)
         cursor.stride_size.y += item_size.y
     }
 }
 
-wrap_cursor :: proc(cursor: ^Cursor, item_gap: f32) -> [2]f32 {
+wrap_cursor :: proc(cursor: ^Cursor, cell_gap: f32) -> [2]f32 {
     switch cursor.direction {
     case .Horizontal:
         if cursor.stride_size.y == 0 {
@@ -57,7 +61,7 @@ wrap_cursor :: proc(cursor: ^Cursor, item_gap: f32) -> [2]f32 {
         cursor.total_size.y = max(cursor.total_size.y, -cursor.position.y + cursor.stride_size.y)
 
         cursor.position.x = 0
-        cursor.position.y -= cursor.stride_size.y + item_gap
+        cursor.position.y -= cursor.stride_size.y + cell_gap
     case .Vertical:
         if cursor.stride_size.x == 0 {
             return {}
@@ -65,7 +69,7 @@ wrap_cursor :: proc(cursor: ^Cursor, item_gap: f32) -> [2]f32 {
 
         cursor.total_size.x = max(cursor.total_size.x, cursor.position.x + cursor.stride_size.x)
 
-        cursor.position.x += cursor.stride_size.x + item_gap
+        cursor.position.x += cursor.stride_size.x + cell_gap
         cursor.position.y = 0
     }
 
