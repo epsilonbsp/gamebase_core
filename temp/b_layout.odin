@@ -9,8 +9,8 @@ Position_Type :: enum {
 layout: struct {
     block_stack: [dynamic]Block,
     block_states: map[string]Block_State,
-    last_cell_size: [2]f32,
     last_item_size: [2]f32,
+    last_cell_size: [2]f32,
     is_next_stride: bool,
     is_same_stride: bool,
 }
@@ -85,8 +85,8 @@ clear_block_states :: proc() {
 
 clear_layout :: proc() {
     clear_blocks()
-    layout.last_cell_size = {}
     layout.last_item_size = {}
+    layout.last_cell_size = {}
     layout.is_next_stride = false
     layout.is_same_stride = false
 }
@@ -135,8 +135,8 @@ advance_layout :: proc() {
         }
     }
 
-    layout.last_cell_size = {}
     layout.last_item_size = {}
+    layout.last_cell_size = {}
 }
 
 position_layout :: proc(item_size: [2]f32) -> [2]f32 {
@@ -258,8 +258,8 @@ position_layout :: proc(item_size: [2]f32) -> [2]f32 {
         align_items_y(&position, item_size.y, cell_size.y, block.align_items_y)
     }
 
-    layout.last_cell_size = cell_size
     layout.last_item_size = item_size
+    layout.last_cell_size = cell_size
 
     return position
 }
