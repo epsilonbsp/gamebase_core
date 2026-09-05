@@ -34,19 +34,19 @@ step :: proc() {
 
     temp.begin_block(
         box = temp.make_box(
-            position = {80, -80},
-            size = {300, 300}
+            position = {0, 0},
+            size = {}
         ),
         cursor = temp.make_cursor(.Horizontal),
-        type = .Flex,
+        type = .Flow,
         direction = .Horizontal,
         cell_gap = 4,
         align_content_x = .Center,
         align_content_y = .Center,
         align_items_x = .Center,
         align_items_y = .Center,
-        is_auto_wrap = true,
-        stride_length = 2,
+        // is_auto_wrap = true,
+        // stride_length = 2,
         identifier = "Flow",
     )
 
@@ -55,6 +55,7 @@ step :: proc() {
     temp.rect({clamp(mouse_pos.x, 10, 120), clamp(mouse_pos.y, 10, 120)}, 0xff0000ff, "1")
     temp.rect({80, 20}, 0xff0000ff, "2")
     temp.rect({60, 40}, 0xff0000ff, "3")
+    temp.next_stride()
     temp.rect({80, 30}, 0xff0000ff, "4")
     temp.rect({clamp(mouse_pos.x, 10, 120), clamp(mouse_pos.y, 10, 120)}, 0xff0000ff, "5")
     temp.rect({70, 40}, 0xff0000ff, "6")
@@ -63,6 +64,8 @@ step :: proc() {
     imd.draw_2d_rect_tl(block.box.position, block.box.size, 0xffffff44)
 
     temp.end_block()
+
+    temp.rect({70, 40}, 0xff0000ff, "7")
 
     temp.end()
 }

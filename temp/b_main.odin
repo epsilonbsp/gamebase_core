@@ -17,16 +17,17 @@ begin :: proc() {
 
     imd.set_proj_view(imd.get_screen_projection(window_size), imd.get_identity_view())
 
-    clear_layout()
-
-    begin_block(
+    layout.root_block = make_block(
         box = make_box(
             position = {},
             size = window_size,
         ),
         type = .Flow,
+        direction = .Vertical,
         cell_gap = 4,
     )
+
+    clear_layout()
 }
 
 end :: proc() {

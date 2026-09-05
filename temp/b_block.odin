@@ -15,6 +15,7 @@ Block_Align :: enum {
     Start,
     Center,
     End,
+    Space_Between,
 }
 
 Block :: struct {
@@ -36,11 +37,13 @@ Block :: struct {
 Block_Stride :: struct {
     size: f32,
     next_size: f32,
+    item_count: i32,
 }
 
 Block_State :: struct {
     content_size: [2]f32,
     strides: [dynamic]Block_Stride,
+    item_count: i32,
 }
 
 make_block :: proc(
