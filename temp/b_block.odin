@@ -37,8 +37,8 @@ Block :: struct {
 }
 
 Block_Stride :: struct {
-    size: f32,
-    next_size: f32,
+    size: [2]f32,
+    next_size: [2]f32,
     item_count: i32,
     next_item_count: i32,
 }
@@ -92,20 +92,21 @@ increase_block_item_count :: proc(block_state: ^Block_State) {
     block_state.next_item_count += 1
 }
 
-get_block_stride_size :: proc(block_state: ^Block_State, index: i32) -> f32 {
+get_block_stride_size :: proc(block_state: ^Block_State, index: i32) -> [2]f32 {
     if index < 0 || int(index) >= len(block_state.strides) {
-        return 0
+        return {}
     }
 
     return block_state.strides[index].size
 }
 
-set_block_stride_size :: proc(block_state: ^Block_State, index: i32, stride_size: f32) {
+set_block_stride_size :: proc(block_state: ^Block_State, index: i32, stride_size: [2]f32) {
     if int(index) >= len(block_state.strides) {
         resize(&block_state.strides, index + 1)
     }
 
-    block_state.strides[index].next_size = max(block_state.strides[index].next_size, stride_size)
+    block_state.strides[index].next_size.x = max(block_state.strides[index].next_size.x, stride_size.x)
+    block_state.strides[index].next_size.y = max(block_state.strides[index].next_size.y, stride_size.y)
 }
 
 get_block_stride_item_count :: proc(block_state: ^Block_State, index: i32) -> i32 {
@@ -132,7 +133,7 @@ commit_block :: proc(block_state: ^Block_State, content_size: [2]f32) {
 
     for &stride in block_state.strides {
         stride.size = stride.next_size
-        stride.next_size = 0
+        stride.next_size = {}
 
         stride.item_count = stride.next_item_count
         stride.next_item_count = 0

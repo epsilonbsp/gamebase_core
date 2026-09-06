@@ -17,6 +17,77 @@ destroy :: proc() {
     temp.destroy()
 }
 
+test_items :: proc() {
+    temp.rect({20, 30}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({60, 50}, 0xff0000ff)
+    temp.rect({80, 30}, 0xff0000ff)
+    temp.rect({100, 40}, 0xff0000ff)
+    temp.rect({120, 50}, 0xff0000ff)
+}
+
+test_flow :: proc() {
+    temp.begin_block(
+        box = {
+            size = {300, 300}
+        },
+        type = .Flow,
+        direction = .Horizontal,
+        cell_gap = 4,
+        align_content_x = .Center,
+        align_content_y = .Center,
+        is_auto_wrap = true,
+        identifier = "Test"
+    )
+    test_items()
+
+    block := temp.get_block()
+    imd.draw_2d_rect_tl(block.box.position, block.box.size, 0xffffff55)
+    temp.end_block()
+}
+
+test_flex :: proc() {
+    temp.begin_block(
+        box = {
+            size = {300, 300}
+        },
+        type = .Flex,
+        direction = .Horizontal,
+        cell_gap = 4,
+        align_content_x = .Space_Evenly,
+        // align_content_y = .Center,
+        // align_items_x = .Center,
+        // align_items_y = .Center,
+        is_auto_wrap = true,
+        identifier = "Test"
+    )
+    test_items()
+
+    block := temp.get_block()
+    imd.draw_2d_rect_tl(block.box.position, block.box.size, 0xffffff55)
+    temp.end_block()
+}
+
+test_grid :: proc() {
+    temp.begin_block(
+        box = {
+            size = {300, 300}
+        },
+        type = .Grid,
+        direction = .Horizontal,
+        cell_gap = 4,
+        align_content_x = .Center,
+        align_content_y = .Center,
+        is_auto_wrap = true,
+        identifier = "Test"
+    )
+    test_items()
+
+    block := temp.get_block()
+    imd.draw_2d_rect_tl(block.box.position, block.box.size, 0xffffff55)
+    temp.end_block()
+}
+
 step :: proc() {
     for event in platform.get_events() {
         #partial switch event.type {
@@ -31,39 +102,6 @@ step :: proc() {
     renderer.clear(color = [4]f32{0.5, 0.5, 0.5, 1}, depth = 1)
 
     temp.begin()
-
-    temp.begin_block(
-        box = temp.make_box(
-            position = {0, 0},
-            size = {300, 300}
-        ),
-        cursor = temp.make_cursor(.Horizontal),
-        type = .Flex,
-        direction = .Horizontal,
-        cell_gap = 4,
-        align_content_x = .Space_Evenly,
-        align_content_y = .Center,
-        align_items_x = .Center,
-        align_items_y = .Center,
-        // is_auto_wrap = true,
-        // stride_length = 2,
-        identifier = "Flow",
-    )
-
-    mouse_pos := platform.get_mouse_position()
-
-    temp.rect({clamp(mouse_pos.x, 10, 120), clamp(mouse_pos.y, 10, 120)}, 0xff0000ff, "1")
-    temp.rect({80, 20}, 0xff0000ff, "2")
-    temp.rect({60, 40}, 0xff0000ff, "3")
-    temp.next_stride()
-    temp.rect({80, 30}, 0xff0000ff, "4")
-    temp.rect({clamp(mouse_pos.x, 10, 120), clamp(mouse_pos.y, 10, 120)}, 0xff0000ff, "5")
-    temp.rect({70, 40}, 0xff0000ff, "6")
-
-    block := temp.get_block()
-    imd.draw_2d_rect_tl(block.box.position, block.box.size, 0xffffff44)
-
-    temp.end_block()
-
+    test_flex()
     temp.end()
 }

@@ -1,5 +1,6 @@
 package temp
 
+import "core:fmt"
 Position_Type :: enum {
     Layout,
     Absolute,
@@ -137,7 +138,7 @@ wrap_layout :: proc() {
         block_state, ok := get_block_state_pointer(block.identifier)
 
         if ok {
-            set_block_stride_size(block_state, block.stride_length + block.grid.y, block.cursor.direction == .Horizontal ? stride_size.y : stride_size.x)
+            set_block_stride_size(block_state, block.stride_length + block.grid.y, stride_size)
         }
 
         block.grid.x = 0
@@ -175,108 +176,10 @@ advance_layout :: proc() {
 }
 
 position_layout :: proc(item_size: [2]f32) -> [2]f32 {
-    align_content_x :: proc(position: ^[2]f32, content_width: f32, width: f32, align: Block_Align) {
-        if content_width == 0 {
-            return
-        }
-
-        #partial switch align {
-        case .Center:
-            position.x += (width - content_width) / 2
-        case .End:
-            position.x += width - content_width
-        }
-    }
-
-    align_content_y :: proc(position: ^[2]f32, content_height, height: f32, align: Block_Align, item_count: i32 = 0, item_index: i32 = 0) {
-        if content_height == 0 {
-            return
-        }
-
-        #partial switch align {
-        case .Center:
-            position.y -= (height - content_height) / 2
-        case .End:
-            position.y -= height - content_height
-        }
-    }
-
-    justify_content_x :: proc(position: ^[2]f32, content_width: f32, width: f32, align: Block_Align, item_count: i32 = 0, item_index: i32 = 0) {
-        if content_width == 0 {
-            return
-        }
-
-        #partial switch align {
-        case .Space_Between:
-            if item_count > 1 {
-                position.x += (width - content_width) / (f32(item_count) - 1) * f32(item_index)
-            }
-        case .Space_Around:
-            if item_count > 0 {
-                position.x += (width - content_width) / f32(item_count) * (f32(item_index) + 0.5)
-            }
-        case .Space_Evenly:
-            position.x += (width - content_width) / (f32(item_count) + 1) * (f32(item_index) + 1)
-        }
-    }
-
-    justify_content_y :: proc(position: ^[2]f32, content_height: f32, height: f32, align: Block_Align, item_count: i32 = 0, item_index: i32 = 0) {
-        if content_height == 0 {
-            return
-        }
-
-        #partial switch align {
-        case .Space_Between:
-            if item_count > 1 {
-                position.y -= (height - content_height) / (f32(item_count) - 1) * f32(item_index)
-            }
-        case .Space_Around:
-            if item_count > 0 {
-                position.y -= (height - content_height) / f32(item_count) * (f32(item_index) + 0.5)
-            }
-        case .Space_Evenly:
-            position.y -= (height - content_height) / (f32(item_count) + 1) * (f32(item_index) + 1)
-        }
-    }
-
-    align_items_x :: proc(position: ^[2]f32, item_width: f32, width: f32, align: Block_Align) {
-        if item_width == 0 {
-            return
-        }
-
-        #partial switch align {
-        case .Center:
-            position.x += width / 2 - item_width / 2
-        case .End:
-            position.x += width - item_width
-        }
-    }
-
-    align_items_y :: proc(position: ^[2]f32, item_height: f32, height: f32, align: Block_Align) {
-        if item_height == 0 {
-            return
-        }
-
-        #partial switch align {
-        case .Center:
-            position.y -= height / 2 - item_height / 2
-        case .End:
-            position.y -= height - item_height
-        }
-    }
-
     block := get_block_pointer()
 
     block_state, block_state_ok := get_block_state_pointer(block.identifier)
     cell_size := item_size
-
-    if block_state_ok {
-        increase_block_item_count(block_state)
-
-        if block.type != .Flow {
-            increase_block_stride_item_count(block_state, block.stride_length + block.grid.y)
-        }
-    }
 
     switch block.type {
     case .Flow, .Flex:
@@ -302,43 +205,56 @@ position_layout :: proc(item_size: [2]f32) -> [2]f32 {
         if block_state_ok {
             switch block.cursor.direction {
             case .Horizontal:
-                cell_size.x = max(item_size.x, get_block_stride_size(block_state, block.grid.x))
-                cell_size.y = max(item_size.y, get_block_stride_size(block_state, block.stride_length + block.grid.y))
+                cell_size.x = max(item_size.x, get_block_stride_size(block_state, block.grid.x).x)
+                cell_size.y = max(item_size.y, get_block_stride_size(block_state, block.stride_length + block.grid.y).y)
 
-                set_block_stride_size(block_state, block.grid.x, item_size.x)
+                set_block_stride_size(block_state, block.grid.x, {item_size.x, 0})
             case .Vertical:
-                cell_size.x = max(item_size.x, get_block_stride_size(block_state, block.stride_length + block.grid.y))
-                cell_size.y = max(item_size.y, get_block_stride_size(block_state, block.grid.x))
+                cell_size.x = max(item_size.x, get_block_stride_size(block_state, block.stride_length + block.grid.y).x)
+                cell_size.y = max(item_size.y, get_block_stride_size(block_state, block.grid.x).x)
 
-                set_block_stride_size(block_state, block.grid.x, item_size.y)
+                set_block_stride_size(block_state, block.grid.x, {item_size.y, 0})
             }
         }
 
         block.grid.x += 1
     }
 
-    position := block.box.position + block.cursor.position
-    content_size := block_state_ok ? block_state.content_size : {}
-    item_count := block_state_ok ? get_block_stride_item_count(block_state, block.stride_length + block.grid.y) : 0
+    if block_state_ok {
+        increase_block_item_count(block_state)
 
-    align_content_x(&position, content_size.x, block.box.size.x, block.align_content_x)
-    align_content_y(&position, content_size.y, block.box.size.y, block.align_content_y)
+        if block.type != .Flow {
+            increase_block_stride_item_count(block_state, block.stride_length + block.grid.y)
+        }
+    }
+
+    position := block.box.position + block.cursor.position
+    content_size: [2]f32
+    item_count: i32
+
+    if block_state_ok {
+        content_size = block_state.content_size
+        item_count = get_block_stride_item_count(block_state, block.stride_length + block.grid.y)
+    }
+
+    align_content_x(&position, block.box.size.x, content_size.x, block.align_content_x)
+    align_content_y(&position, block.box.size.y, content_size.y, block.align_content_y)
 
     #partial switch block.type {
     case .Flex:
-        stride_size := block_state_ok ? get_block_stride_size(block_state, block.stride_length + block.grid.y) : 0
+        stride_size := block_state_ok ? get_block_stride_size(block_state, block.stride_length + block.grid.y) : [2]f32{}
 
         switch block.cursor.direction {
         case .Horizontal:
-            justify_content_x(&position, content_size.x, block.box.size.x, block.align_content_x, item_count, block.grid.x - 1)
-            align_items_y(&position, item_size.y, stride_size, block.align_items_y)
+            justify_content_x(&position, block.box.size.x, stride_size.x, item_count, block.grid.x - 1, block.align_content_x)
+            align_items_y(&position, stride_size.y, item_size.y, block.align_items_y)
         case .Vertical:
-            justify_content_y(&position, content_size.y, block.box.size.y, block.align_content_y, item_count, block.grid.x - 1)
-            align_items_x(&position, item_size.x, stride_size, block.align_items_x)
+            justify_content_y(&position, block.box.size.y, stride_size.y, item_count, block.grid.x - 1, block.align_content_y)
+            align_items_x(&position, stride_size.x, item_size.x, block.align_items_x)
         }
     case .Grid:
-        align_items_x(&position, item_size.x, cell_size.x, block.align_items_x)
-        align_items_y(&position, item_size.y, cell_size.y, block.align_items_y)
+        align_items_x(&position, cell_size.x, item_size.x, block.align_items_x)
+        align_items_y(&position, cell_size.y, item_size.y, block.align_items_y)
     }
 
     set_last_item(item_size, cell_size)
@@ -407,4 +323,13 @@ next_stride :: proc() {
 
 same_stride :: proc() {
     layout.is_same_stride = true
+}
+
+set_next_item_position :: proc(position_type: Position_Type, position: [2]f32 = {}) {
+    layout.next_item_position_type = position_type
+    layout.next_item_position = position
+}
+
+set_next_item_size :: proc(size: [2]f32) {
+    layout.next_item_size = size
 }
