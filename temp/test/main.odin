@@ -21,9 +21,11 @@ test_items :: proc() {
     mouse_pos := platform.get_mouse_position()
     temp.rect({20, 30}, 0xff0000ff)
     temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({clamp(mouse_pos.x, 10, 1000), 50}, 0xff0000ff)
+    temp.rect({clamp(mouse_pos.x, 10, 1000), clamp(mouse_pos.y, 10, 1000)}, 0xff0000ff)
     temp.rect({80, 30}, 0xff0000ff)
     temp.rect({100, 40}, 0xff0000ff)
+    temp.rect({120, 50}, 0xff0000ff)
+    temp.rect({120, 50}, 0xff0000ff)
     temp.rect({120, 50}, 0xff0000ff)
 }
 
@@ -49,10 +51,11 @@ test_flex :: proc() {
     temp.begin_block(
         size = {300, 300},
         type = .Flex,
+        cursor = {direction = .Vertical},
         direction = .Horizontal,
-        cell_gap = 12,
+        cell_gap = 2,
         align_content_x = .Space_Evenly,
-        // align_content_y = .Center,
+        align_content_y = .Space_Evenly,
         // align_items_x = .Center,
         // align_items_y = .Center,
         is_auto_wrap = true,

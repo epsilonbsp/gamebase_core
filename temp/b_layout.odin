@@ -215,8 +215,6 @@ position_layout :: proc(item_size: [2]f32) -> [2]f32 {
         }
     }
 
-    block.grid.x += 1
-
     if block_state_ok {
         update_block_item_count(block_state)
 
@@ -240,19 +238,24 @@ position_layout :: proc(item_size: [2]f32) -> [2]f32 {
     #partial switch block.type {
     case .Flex:
         stride_size := block_state_ok ? get_block_stride_size(block_state, block.stride_length + block.grid.y) : [2]f32{}
+        grid := block_state_ok ? block_state.grid : [2]i32{}
 
         switch block.cursor.direction {
         case .Horizontal:
-            justify_content_x(&position, block.align_content_x, inner_size.x, stride_size.x, item_count, block.grid.x - 1, block.cell_gap.x)
+            justify_content_x(&position, block.align_content_x, inner_size.x, stride_size.x, item_count, block.grid.x)
+            justify_content_y(&position, block.align_content_y, inner_size.y, content_size.y, grid.y, block.grid.y)
             align_items_y(&position, block.align_items_y, stride_size.y, item_size.y)
         case .Vertical:
-            justify_content_y(&position, block.align_content_y, inner_size.y, stride_size.y, item_count, block.grid.x - 1, block.cell_gap.y)
+            justify_content_x(&position, block.align_content_x, inner_size.x, content_size.x, grid.y, block.grid.y)
+            justify_content_y(&position, block.align_content_y, inner_size.y, stride_size.y, item_count, block.grid.x)
             align_items_x(&position, block.align_items_x, stride_size.x, item_size.x)
         }
     case .Grid:
         align_items_x(&position, block.align_items_x, cell_size.x, item_size.x)
         align_items_y(&position, block.align_items_y, cell_size.y, item_size.y)
     }
+
+    block.grid.x += 1
 
     set_last_item(item_size, cell_size)
 
@@ -311,7 +314,7 @@ end_block :: proc() {
     block := get_block_pointer()
 
     if block_state, block_state_ok := get_block_state_pointer(block.identifier); block_state_ok {
-        commit_block(block_state, block.cursor.total_size)
+        commit_block(block_state, block.cursor.total_size, block.grid)
     }
 
     set_last_item(pop_block().size)

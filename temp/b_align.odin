@@ -26,12 +26,10 @@ align_content_y :: proc(position: ^[2]f32, align: Block_Align, inner_height: f32
     }
 }
 
-justify_content_x :: proc(position: ^[2]f32, align: Block_Align, inner_width: f32, content_width: f32, item_count: i32, item_index: i32, item_gap: f32) {
+justify_content_x :: proc(position: ^[2]f32, align: Block_Align, inner_width: f32, content_width: f32, item_count: i32, item_index: i32) {
     if inner_width <= 0 || content_width <= 0 || item_count == 0 {
         return
     }
-
-    inner_width := inner_width - item_gap * (f32(item_count) - 1)
 
     #partial switch align {
     case .Space_Between:
@@ -47,12 +45,10 @@ justify_content_x :: proc(position: ^[2]f32, align: Block_Align, inner_width: f3
     }
 }
 
-justify_content_y :: proc(position: ^[2]f32, align: Block_Align, inner_height: f32, content_height: f32, item_count: i32, item_index: i32, item_gap: f32) {
+justify_content_y :: proc(position: ^[2]f32, align: Block_Align, inner_height: f32, content_height: f32, item_count: i32, item_index: i32) {
     if inner_height <= 0 || content_height <= 0 || item_count == 0 {
         return
     }
-
-    inner_height := inner_height - item_gap * (f32(item_count) - 1)
 
     #partial switch align {
     case .Space_Between:

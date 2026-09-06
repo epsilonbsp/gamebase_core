@@ -9,6 +9,7 @@ Block_Stride :: struct {
 
 Block_State :: struct {
     content_size: [2]f32,
+    grid: [2]i32,
     item_count: i32,
     next_item_count: i32,
     strides: [dynamic]Block_Stride,
@@ -55,8 +56,9 @@ update_block_stride_item_count :: proc(block_state: ^Block_State, index: i32) {
     block_state.strides[index].next_item_count += 1
 }
 
-commit_block :: proc(block_state: ^Block_State, content_size: [2]f32) {
+commit_block :: proc(block_state: ^Block_State, content_size: [2]f32, grid: [2]i32) {
     block_state.content_size = content_size
+    block_state.grid = grid
 
     block_state.item_count = block_state.next_item_count
     block_state.next_item_count = 0
