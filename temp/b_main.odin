@@ -17,10 +17,8 @@ begin :: proc() {
     window_size := platform.get_window_size_f32()
 
     layout.root_block = make_block(
-        box = make_box(
-            position = {},
-            size = window_size,
-        ),
+        position = {},
+        size = window_size,
         type = .Flow,
         direction = .Vertical,
         cell_gap = 4,

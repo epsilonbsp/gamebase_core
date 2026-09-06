@@ -21,7 +21,9 @@ Block_Align :: enum {
 }
 
 Block :: struct {
-    box: Box,
+    position: [2]f32,
+    size: [2]f32,
+    inset: Inset,
     cursor: Cursor,
     type: Block_Type,
     direction: Block_Direction,
@@ -36,22 +38,10 @@ Block :: struct {
     grid: [2]i32,
 }
 
-Block_Stride :: struct {
-    size: [2]f32,
-    next_size: [2]f32,
-    item_count: i32,
-    next_item_count: i32,
-}
-
-Block_State :: struct {
-    content_size: [2]f32,
-    item_count: i32,
-    next_item_count: i32,
-    strides: [dynamic]Block_Stride,
-}
-
 make_block :: proc(
-    box: Box,
+    position: [2]f32 = {},
+    size: [2]f32 = {},
+    inset: Inset = {},
     cursor: Cursor = {},
     type: Block_Type = .Flow,
     direction: Block_Direction = .Horizontal,
@@ -65,7 +55,9 @@ make_block :: proc(
     identifier: string = "",
 ) -> Block {
     return {
-        box = box,
+        position = position,
+        size = size,
+        inset = inset,
         cursor = cursor,
         type = type,
         direction = direction,
@@ -80,62 +72,26 @@ make_block :: proc(
     }
 }
 
+get_block_inner_size :: proc(block: ^Block) -> [2]f32 {
+    return block.size - get_inset_size(block.inset)
+}
+
+resize_block :: proc(block: ^Block, inner_size: [2]f32) {
+    inset_size := get_inset_size(block.inset)
+
+    if block.size.x == 0 && inner_size.x != 0 {
+        block.size.x = inner_size.x + inset_size.x
+    }
+
+    if block.size.y == 0 && inner_size.y != 0 {
+        block.size.y = inner_size.y + inset_size.y
+    }
+}
+
 advance_block_cursor :: proc(block: ^Block, item_size: [2]f32, cell_size: [2]f32) {
     advance_cursor(&block.cursor, item_size, cell_size, block.cursor.direction == .Horizontal ? block.cell_gap.x : block.cell_gap.y)
 }
 
 wrap_block_cursor :: proc(block: ^Block) -> [2]f32 {
     return wrap_cursor(&block.cursor, block.cursor.direction == .Horizontal ? block.cell_gap.y : block.cell_gap.x)
-}
-
-increase_block_item_count :: proc(block_state: ^Block_State) {
-    block_state.next_item_count += 1
-}
-
-get_block_stride_size :: proc(block_state: ^Block_State, index: i32) -> [2]f32 {
-    if index < 0 || int(index) >= len(block_state.strides) {
-        return {}
-    }
-
-    return block_state.strides[index].size
-}
-
-set_block_stride_size :: proc(block_state: ^Block_State, index: i32, stride_size: [2]f32) {
-    if int(index) >= len(block_state.strides) {
-        resize(&block_state.strides, index + 1)
-    }
-
-    block_state.strides[index].next_size.x = max(block_state.strides[index].next_size.x, stride_size.x)
-    block_state.strides[index].next_size.y = max(block_state.strides[index].next_size.y, stride_size.y)
-}
-
-get_block_stride_item_count :: proc(block_state: ^Block_State, index: i32) -> i32 {
-    if index < 0 || int(index) >= len(block_state.strides) {
-        return 0
-    }
-
-    return block_state.strides[index].item_count
-}
-
-increase_block_stride_item_count :: proc(block_state: ^Block_State, index: i32) {
-    if int(index) >= len(block_state.strides) {
-        resize(&block_state.strides, index + 1)
-    }
-
-    block_state.strides[index].next_item_count += 1
-}
-
-commit_block :: proc(block_state: ^Block_State, content_size: [2]f32) {
-    block_state.content_size = content_size
-
-    block_state.item_count = block_state.next_item_count
-    block_state.next_item_count = 0
-
-    for &stride in block_state.strides {
-        stride.size = stride.next_size
-        stride.next_size = {}
-
-        stride.item_count = stride.next_item_count
-        stride.next_item_count = 0
-    }
 }

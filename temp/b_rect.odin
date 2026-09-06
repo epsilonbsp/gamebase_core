@@ -12,7 +12,7 @@ get_rect_padding_position :: proc(position: [2]f32, margin: Inset = {}, border: 
     return position + {margin.left, -margin.top} + {border.left, -border.top}
 }
 
-get_rect_content_position :: proc(position: [2]f32, margin: Inset = {}, border: Inset = {}, padding: Inset = {}) -> [2]f32 {
+get_rect_inner_position :: proc(position: [2]f32, margin: Inset = {}, border: Inset = {}, padding: Inset = {}) -> [2]f32 {
     return position + {margin.left, -margin.top} + {border.left, -border.top} + {padding.left, -padding.top}
 }
 
@@ -24,6 +24,6 @@ get_rect_padding_size :: proc(size: [2]f32, margin: Inset = {}, border: Inset = 
     return size - get_inset_size(margin) - get_inset_size(border)
 }
 
-get_rect_content_size :: proc(size: [2]f32, margin: Inset = {}, border: Inset = {}, padding: Inset = {}) -> [2]f32 {
+get_rect_inner_size :: proc(size: [2]f32, margin: Inset = {}, border: Inset = {}, padding: Inset = {}) -> [2]f32 {
     return size - get_inset_size(margin) - get_inset_size(border) - get_inset_size(padding)
 }

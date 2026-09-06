@@ -1,6 +1,6 @@
 package temp
 
-align_content_x :: proc(position: ^[2]f32, inner_width: f32, content_width: f32, align: Block_Align) {
+align_content_x :: proc(position: ^[2]f32, align: Block_Align, inner_width: f32, content_width: f32) {
     if inner_width <= 0 || content_width <= 0 {
         return
     }
@@ -13,7 +13,7 @@ align_content_x :: proc(position: ^[2]f32, inner_width: f32, content_width: f32,
     }
 }
 
-align_content_y :: proc(position: ^[2]f32, inner_height: f32, content_height: f32, align: Block_Align) {
+align_content_y :: proc(position: ^[2]f32, align: Block_Align, inner_height: f32, content_height: f32) {
     if inner_height <= 0 || content_height <= 0 {
         return
     }
@@ -26,10 +26,12 @@ align_content_y :: proc(position: ^[2]f32, inner_height: f32, content_height: f3
     }
 }
 
-justify_content_x :: proc(position: ^[2]f32, inner_width: f32, content_width: f32, item_count: i32, item_index: i32, align: Block_Align) {
-    if inner_width <= 0 || content_width <= 0 {
+justify_content_x :: proc(position: ^[2]f32, align: Block_Align, inner_width: f32, content_width: f32, item_count: i32, item_index: i32, item_gap: f32) {
+    if inner_width <= 0 || content_width <= 0 || item_count == 0 {
         return
     }
+
+    inner_width := inner_width - item_gap * (f32(item_count) - 1)
 
     #partial switch align {
     case .Space_Between:
@@ -45,10 +47,12 @@ justify_content_x :: proc(position: ^[2]f32, inner_width: f32, content_width: f3
     }
 }
 
-justify_content_y :: proc(position: ^[2]f32, inner_height: f32, content_height: f32, item_count: i32, item_index: i32, align: Block_Align) {
-    if inner_height <= 0 || content_height <= 0 {
+justify_content_y :: proc(position: ^[2]f32, align: Block_Align, inner_height: f32, content_height: f32, item_count: i32, item_index: i32, item_gap: f32) {
+    if inner_height <= 0 || content_height <= 0 || item_count == 0 {
         return
     }
+
+    inner_height := inner_height - item_gap * (f32(item_count) - 1)
 
     #partial switch align {
     case .Space_Between:
@@ -64,7 +68,7 @@ justify_content_y :: proc(position: ^[2]f32, inner_height: f32, content_height: 
     }
 }
 
-align_items_x :: proc(position: ^[2]f32, inner_width: f32, item_width: f32, align: Block_Align) {
+align_items_x :: proc(position: ^[2]f32, align: Block_Align, inner_width: f32, item_width: f32) {
     if inner_width <= 0 || item_width <= 0 {
         return
     }
@@ -77,7 +81,7 @@ align_items_x :: proc(position: ^[2]f32, inner_width: f32, item_width: f32, alig
     }
 }
 
-align_items_y :: proc(position: ^[2]f32, inner_height: f32, item_height: f32, align: Block_Align) {
+align_items_y :: proc(position: ^[2]f32, align: Block_Align, inner_height: f32, item_height: f32) {
     if inner_height <= 0 || item_height <= 0 {
         return
     }

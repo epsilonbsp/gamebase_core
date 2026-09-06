@@ -18,9 +18,10 @@ destroy :: proc() {
 }
 
 test_items :: proc() {
+    mouse_pos := platform.get_mouse_position()
     temp.rect({20, 30}, 0xff0000ff)
     temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({60, 50}, 0xff0000ff)
+    temp.rect({clamp(mouse_pos.x, 10, 1000), 50}, 0xff0000ff)
     temp.rect({80, 30}, 0xff0000ff)
     temp.rect({100, 40}, 0xff0000ff)
     temp.rect({120, 50}, 0xff0000ff)
@@ -28,32 +29,28 @@ test_items :: proc() {
 
 test_flow :: proc() {
     temp.begin_block(
-        box = {
-            size = {300, 300}
-        },
+        inset = temp.make_inset(all = 8),
         type = .Flow,
         direction = .Horizontal,
         cell_gap = 4,
-        align_content_x = .Center,
-        align_content_y = .Center,
+        // align_content_x = .Center,
+        // align_content_y = .Center,
         is_auto_wrap = true,
-        identifier = "Test"
+        identifier = "Test",
     )
     test_items()
 
     block := temp.get_block()
-    imd.draw_2d_rect_tl(block.box.position, block.box.size, 0xffffff55)
+    imd.draw_2d_rect_tl(block.position, block.size, 0xffffff55)
     temp.end_block()
 }
 
 test_flex :: proc() {
     temp.begin_block(
-        box = {
-            size = {300, 300}
-        },
+        size = {300, 300},
         type = .Flex,
         direction = .Horizontal,
-        cell_gap = 4,
+        cell_gap = 12,
         align_content_x = .Space_Evenly,
         // align_content_y = .Center,
         // align_items_x = .Center,
@@ -64,27 +61,29 @@ test_flex :: proc() {
     test_items()
 
     block := temp.get_block()
-    imd.draw_2d_rect_tl(block.box.position, block.box.size, 0xffffff55)
+    imd.draw_2d_rect_tl(block.position, block.size, 0xffffff55)
     temp.end_block()
 }
 
 test_grid :: proc() {
     temp.begin_block(
-        box = {
-            size = {300, 300}
-        },
+        size = {300, 300},
+        cursor = {direction = .Horizontal},
         type = .Grid,
         direction = .Horizontal,
         cell_gap = 4,
         align_content_x = .Center,
         align_content_y = .Center,
+        align_items_x = .Center,
+        align_items_y = .Center,
         is_auto_wrap = true,
+        stride_length = 2,
         identifier = "Test"
     )
     test_items()
 
     block := temp.get_block()
-    imd.draw_2d_rect_tl(block.box.position, block.box.size, 0xffffff55)
+    imd.draw_2d_rect_tl(block.position, block.size, 0xffffff55)
     temp.end_block()
 }
 
