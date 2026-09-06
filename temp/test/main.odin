@@ -51,7 +51,7 @@ test_flex :: proc() {
     temp.begin_block(
         size = {300, 300},
         type = .Flex,
-        cursor = {direction = .Vertical},
+        cursor = {direction = .Horizontal},
         direction = .Horizontal,
         cell_gap = 2,
         align_content_x = .Space_Evenly,

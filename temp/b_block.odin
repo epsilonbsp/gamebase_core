@@ -1,17 +1,17 @@
 package temp
 
-Block_Type :: enum {
+Block_Type :: enum u8 {
     Flow,
     Flex,
     Grid,
 }
 
-Block_Direction :: enum {
+Block_Direction :: enum u8 {
     Horizontal,
     Vertical,
 }
 
-Block_Align :: enum {
+Block_Align :: enum u8 {
     Start,
     Center,
     End,

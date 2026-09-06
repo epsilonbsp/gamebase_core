@@ -10,7 +10,7 @@ init :: proc() {
 }
 
 destroy :: proc() {
-
+    destroy_layout()
 }
 
 begin :: proc() {

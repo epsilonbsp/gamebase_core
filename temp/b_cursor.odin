@@ -1,6 +1,6 @@
 package temp
 
-Cursor_Direction :: enum {
+Cursor_Direction :: enum u8 {
     Horizontal,
     Vertical,
 }
