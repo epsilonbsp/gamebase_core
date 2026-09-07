@@ -188,7 +188,8 @@ position_layout :: proc(item_size: [2]f32) -> [2]f32 {
     }
 
     position := block.position + {block.inset.left, -block.inset.top} + block.cursor.position + {layout.next_item_margin.left, -layout.next_item_margin.top}
-    cell_size := item_size + get_inset_size(layout.next_item_margin)
+    item_size := item_size + get_inset_size(layout.next_item_margin)
+    cell_size := item_size
 
     content_size: [2]f32
     content_grid: [2]i32
