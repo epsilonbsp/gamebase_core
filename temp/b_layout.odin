@@ -4,7 +4,6 @@ layout: struct {
     root_block: Block,
     block_stack: [dynamic]Block,
     block_states: map[string]Block_State,
-    last_item_size: [2]f32,
     last_cell_size: [2]f32,
     is_next_stride: bool,
     is_same_stride: bool,
@@ -97,34 +96,18 @@ destroy_layout :: proc() {
 
 clear_layout :: proc() {
     clear_blocks()
-    layout.last_item_size = {}
     layout.last_cell_size = {}
     layout.is_next_stride = false
     layout.is_same_stride = false
-}
-
-set_layout_last_item_size :: proc(item_size: [2]f32) {
-    layout.last_item_size = item_size
-    layout.last_cell_size = item_size
-}
-
-set_layout_last_item_and_cell_size :: proc(item_size: [2]f32, cell_size: [2]f32) {
-    layout.last_item_size = item_size
-    layout.last_cell_size = cell_size
-}
-
-set_layout_last_item :: proc {
-    set_layout_last_item_size,
-    set_layout_last_item_and_cell_size,
 }
 
 wrap_layout :: proc() {
     block := get_block_pointer()
 
     switch block.type {
-    case .Flow:
+    case .Flow, .Grid:
         wrap_block_cursor(block)
-    case .Flex, .Grid:
+    case .Flex:
         stride_size := wrap_block_cursor(block)
 
         if (
@@ -144,7 +127,7 @@ wrap_layout :: proc() {
 }
 
 advance_layout :: proc() {
-    if layout.last_item_size == {} || layout.last_cell_size == {} {
+    if layout.last_cell_size == {} {
         return
     }
 
@@ -152,7 +135,7 @@ advance_layout :: proc() {
 
     switch block.direction {
     case .Horizontal:
-        advance_block_cursor(block, layout.last_item_size, layout.last_cell_size)
+        advance_block_cursor(block, layout.last_cell_size)
 
         if layout.is_next_stride {
             layout.is_next_stride = false
@@ -160,7 +143,7 @@ advance_layout :: proc() {
             wrap_layout()
         }
     case .Vertical:
-        advance_block_cursor(block, layout.last_item_size, layout.last_cell_size)
+        advance_block_cursor(block, layout.last_cell_size)
 
         if !layout.is_same_stride {
             wrap_layout()
@@ -169,7 +152,7 @@ advance_layout :: proc() {
         }
     }
 
-    set_layout_last_item({})
+    layout.last_cell_size = {}
 }
 
 position_layout :: proc(item_size: [2]f32) -> [2]f32 {
@@ -205,8 +188,7 @@ position_layout :: proc(item_size: [2]f32) -> [2]f32 {
     }
 
     position := block.position + {block.inset.left, -block.inset.top} + block.cursor.position + {layout.next_item_margin.left, -layout.next_item_margin.top}
-    item_size := item_size + get_inset_size(layout.next_item_margin)
-    cell_size := item_size
+    cell_size := item_size + get_inset_size(layout.next_item_margin)
 
     content_size: [2]f32
     content_grid: [2]i32
@@ -221,11 +203,13 @@ position_layout :: proc(item_size: [2]f32) -> [2]f32 {
                 cell_size.y = max(cell_size.y, get_block_stride_size(block_state, block.stride_length + block.grid.y).y)
 
                 update_block_stride_size(block_state, block.grid.x, {item_size.x, 0})
+                update_block_stride_size(block_state, block.stride_length + block.grid.y, {0, item_size.y})
             case .Vertical:
                 cell_size.x = max(cell_size.x, get_block_stride_size(block_state, block.stride_length + block.grid.y).x)
                 cell_size.y = max(cell_size.y, get_block_stride_size(block_state, block.grid.x).x)
 
                 update_block_stride_size(block_state, block.grid.x, {item_size.y, 0})
+                update_block_stride_size(block_state, block.stride_length + block.grid.y, {item_size.x, 0})
             }
         }
 
@@ -263,7 +247,7 @@ position_layout :: proc(item_size: [2]f32) -> [2]f32 {
 
     block.grid.x += 1
 
-    set_layout_last_item(item_size, cell_size)
+    layout.last_cell_size = cell_size
     layout.next_item_margin = {}
 
     return position
@@ -308,7 +292,7 @@ begin_block :: proc(
     advance_layout()
     block.position = position_layout(block.size)
 
-    set_layout_last_item({})
+    layout.last_cell_size = {}
 
     push_block(block)
 }
@@ -323,7 +307,7 @@ end_block :: proc() {
         commit_block(block_state, block.cursor.total_size, block.grid)
     }
 
-    set_layout_last_item(pop_block().size)
+    layout.last_cell_size = pop_block().size
     advance_layout()
 }
 

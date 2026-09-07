@@ -88,8 +88,8 @@ resize_block :: proc(block: ^Block, inner_size: [2]f32) {
     }
 }
 
-advance_block_cursor :: proc(block: ^Block, item_size: [2]f32, cell_size: [2]f32) {
-    advance_cursor(&block.cursor, item_size, cell_size, block.cursor.direction == .Horizontal ? block.cell_gap.x : block.cell_gap.y)
+advance_block_cursor :: proc(block: ^Block, cell_size: [2]f32) {
+    advance_cursor(&block.cursor, cell_size, block.cursor.direction == .Horizontal ? block.cell_gap.x : block.cell_gap.y)
 }
 
 wrap_block_cursor :: proc(block: ^Block) -> [2]f32 {
