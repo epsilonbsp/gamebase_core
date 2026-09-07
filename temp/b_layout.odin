@@ -9,7 +9,8 @@ layout: struct {
     is_same_stride: bool,
     is_next_item_position: bool,
     next_item_position: [2]f32,
-    next_item_size: [2]f32,
+    is_next_item_size: bool,
+    next_item_size: [2]Unit,
     next_item_margin: Inset,
 }
 
@@ -99,6 +100,11 @@ clear_layout :: proc() {
     layout.last_cell_size = {}
     layout.is_next_stride = false
     layout.is_same_stride = false
+    layout.is_next_item_position = false
+    layout.next_item_position = {}
+    layout.is_next_item_size = false
+    layout.next_item_size = {}
+    layout.next_item_margin = {}
 }
 
 wrap_layout :: proc() {
@@ -153,6 +159,16 @@ advance_layout :: proc() {
     }
 
     layout.last_cell_size = {}
+}
+
+size_layout :: proc(size: [2]f32) -> [2]f32 {
+    if layout.is_next_item_size {
+        layout.is_next_item_size = false
+
+        return {layout.next_item_size.x.value, layout.next_item_size.y.value}
+    }
+
+    return size
 }
 
 position_layout :: proc(item_size: [2]f32) -> [2]f32 {
@@ -226,29 +242,30 @@ position_layout :: proc(item_size: [2]f32) -> [2]f32 {
         row_item_count = get_block_stride_item_count(block_state, block.stride_length + block.grid.y)
     }
 
-    align_content_x(&position, block.align_content_x, inner_size.x, content_size.x)
-    align_content_y(&position, block.align_content_y, inner_size.y, content_size.y)
+    align_x(&position, block.align_content_x, inner_size.x, content_size.x)
+    align_y(&position, block.align_content_y, inner_size.y, content_size.y)
 
     #partial switch block.type {
     case .Flex:
         switch block.cursor.direction {
         case .Horizontal:
-            justify_content_x(&position, block.align_content_x, inner_size.x, row_size.x, row_item_count, block.grid.x)
-            justify_content_y(&position, block.align_content_y, inner_size.y, content_size.y, content_grid.y, block.grid.y)
-            align_items_y(&position, block.align_items_y, row_size.y, item_size.y)
+            justify_x(&position, block.align_content_x, inner_size.x, row_size.x, row_item_count, block.grid.x)
+            justify_y(&position, block.align_content_y, inner_size.y, content_size.y, content_grid.y, block.grid.y)
+            align_y(&position, block.align_items_y, row_size.y, item_size.y)
         case .Vertical:
-            justify_content_x(&position, block.align_content_x, inner_size.x, content_size.x, content_grid.y, block.grid.y)
-            justify_content_y(&position, block.align_content_y, inner_size.y, row_size.y, row_item_count, block.grid.x)
-            align_items_x(&position, block.align_items_x, row_size.x, item_size.x)
+            justify_x(&position, block.align_content_x, inner_size.x, content_size.x, content_grid.y, block.grid.y)
+            justify_y(&position, block.align_content_y, inner_size.y, row_size.y, row_item_count, block.grid.x)
+            align_x(&position, block.align_items_x, row_size.x, item_size.x)
         }
     case .Grid:
-        align_items_x(&position, block.align_items_x, cell_size.x, item_size.x)
-        align_items_y(&position, block.align_items_y, cell_size.y, item_size.y)
+        align_x(&position, block.align_items_x, cell_size.x, item_size.x)
+        align_y(&position, block.align_items_y, cell_size.y, item_size.y)
     }
 
     block.grid.x += 1
 
     layout.last_cell_size = cell_size
+    layout.is_next_item_size = false
     layout.next_item_margin = {}
 
     return position
@@ -325,7 +342,8 @@ item_position :: proc(position: [2]f32) {
     layout.next_item_position = position
 }
 
-item_size :: proc(size: [2]f32) {
+item_size :: proc(size: [2]Unit) {
+    layout.is_next_item_size = true
     layout.next_item_size = size
 }
 
