@@ -14,15 +14,7 @@ Action_Color :: struct {
     active: u32,
 }
 
-is_rect_mouse_over :: proc(position: [2]f32, size: [2]f32) -> bool {
-    mouse_position := get_mouse_position()
-
-    return mouse_position.x >= position.x && mouse_position.x <= position.x + size.x &&
-           mouse_position.y <= position.y && mouse_position.y >= position.y - size.y
-}
-
-get_rect_action :: proc(position: [2]f32, size: [2]f32) -> Action {
-    is_hovered := is_rect_mouse_over(position, size)
+get_action :: proc(is_hovered: bool) -> Action {
     is_active := is_hovered && platform.is_button_held(._1)
 
     if is_active {
