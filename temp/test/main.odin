@@ -19,18 +19,27 @@ destroy :: proc() {
 
 test_items :: proc() {
     mouse_pos := platform.get_mouse_position()
-    temp.rect({20, 30}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({clamp(mouse_pos.x, 10, 1000), clamp(mouse_pos.y, 10, 1000)}, 0xff0000ff)
-    temp.rect({80, 30}, 0xff0000ff)
-    temp.rect({100, 40}, 0xff0000ff)
-    temp.rect({120, 50}, 0xff0000ff)
-    temp.rect({120, 50}, 0xff0000ff)
-    temp.rect({120, 50}, 0xff0000ff)
+    // temp.rect({20, 30}, 0xff0000ff)
+    // temp.rect({40, 40}, 0xff0000ff)
+    // temp.rect({clamp(mouse_pos.x, 10, 1000), clamp(mouse_pos.y, 10, 1000)}, 0xff0000ff)
+    // temp.rect({80, 30}, 0xff0000ff)
+    // temp.rect({100, 40}, 0xff0000ff)
+    // temp.rect({120, 50}, 0xff0000ff)
+    // temp.rect({120, 50}, 0xff0000ff)
+    // temp.rect({120, 50}, 0xff0000ff)
+    temp.item_margin(temp.make_inset(all = 12))
+    temp.button("Test Button 1")
+    temp.button("Test Button 2")
+    // temp.item_position({20, -20})
+    temp.button("Test Button 3")
+    temp.button("Test Button 4")
+    temp.button("Test Button 5")
+    temp.button("Test Button 6")
 }
 
 test_flow :: proc() {
     temp.begin_block(
+        size = {300, 200},
         inset = temp.make_inset(all = 8),
         type = .Flow,
         direction = .Horizontal,
@@ -51,6 +60,7 @@ test_flex :: proc() {
     temp.begin_block(
         size = {300, 300},
         type = .Flex,
+        inset = temp.make_inset(all = 8),
         cursor = {direction = .Horizontal},
         direction = .Horizontal,
         cell_gap = 2,
@@ -104,6 +114,6 @@ step :: proc() {
     renderer.clear(color = [4]f32{0.5, 0.5, 0.5, 1}, depth = 1)
 
     temp.begin()
-    test_flex()
+    test_flow()
     temp.end()
 }

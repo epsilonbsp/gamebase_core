@@ -1,11 +1,5 @@
 package temp
 
-Position_Type :: enum u8 {
-    Layout,
-    Absolute,
-    Relative,
-}
-
 layout: struct {
     root_block: Block,
     block_stack: [dynamic]Block,
@@ -14,9 +8,10 @@ layout: struct {
     last_cell_size: [2]f32,
     is_next_stride: bool,
     is_same_stride: bool,
-    next_item_position_type: Position_Type,
+    is_next_item_position: bool,
     next_item_position: [2]f32,
     next_item_size: [2]f32,
+    next_item_margin: Inset,
 }
 
 get_block :: proc() -> Block {
@@ -178,6 +173,12 @@ advance_layout :: proc() {
 }
 
 position_layout :: proc(item_size: [2]f32) -> [2]f32 {
+    if layout.is_next_item_position {
+        layout.is_next_item_position = false
+
+        return layout.next_item_position
+    }
+
     block := get_block_pointer()
     block_state, block_state_ok := get_block_state_pointer(block.identifier)
 
@@ -203,7 +204,8 @@ position_layout :: proc(item_size: [2]f32) -> [2]f32 {
         }
     }
 
-    position := block.position + {block.inset.left, -block.inset.top} + block.cursor.position
+    position := block.position + {block.inset.left, -block.inset.top} + block.cursor.position + {layout.next_item_margin.left, -layout.next_item_margin.top}
+    item_size := item_size + get_inset_size(layout.next_item_margin)
     cell_size := item_size
 
     content_size: [2]f32
@@ -262,6 +264,7 @@ position_layout :: proc(item_size: [2]f32) -> [2]f32 {
     block.grid.x += 1
 
     set_layout_last_item(item_size, cell_size)
+    layout.next_item_margin = {}
 
     return position
 }
@@ -332,11 +335,15 @@ same_stride :: proc() {
     layout.is_same_stride = true
 }
 
-item_position :: proc(position_type: Position_Type, position: [2]f32 = {}) {
-    layout.next_item_position_type = position_type
+item_position :: proc(position: [2]f32) {
+    layout.is_next_item_position = true
     layout.next_item_position = position
 }
 
 item_size :: proc(size: [2]f32) {
     layout.next_item_size = size
+}
+
+item_margin :: proc(margin: Inset) {
+    layout.next_item_margin = margin
 }

@@ -23,3 +23,14 @@ make_inset :: proc(
 get_inset_size :: proc(inset: Inset) -> [2]f32 {
     return {inset.left + inset.right, inset.bottom + inset.top}
 }
+
+sum_insets :: proc(insets: ..Inset) -> (sum: Inset) {
+    for inset in insets {
+        sum.left += inset.left
+        sum.right += inset.right
+        sum.bottom += inset.bottom
+        sum.top += inset.top
+    }
+
+    return
+}
