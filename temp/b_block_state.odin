@@ -34,7 +34,7 @@ get_block_stride_pointer :: proc(block_state: ^Block_State, index: i32) -> ^Bloc
     return &block_state.strides[index]
 }
 
-commit_block :: proc(block_state: ^Block_State, content_size: [2]f32, content_grid: [2]i32, item_count: i32) {
+update_block_state :: proc(block_state: ^Block_State, content_size: [2]f32, content_grid: [2]i32, item_count: i32) {
     block_state.content_size = content_size
     block_state.content_grid = content_grid
     block_state.item_count = item_count

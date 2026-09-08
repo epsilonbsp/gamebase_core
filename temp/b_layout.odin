@@ -1,6 +1,5 @@
 package temp
 
-import "core:fmt"
 layout: struct {
     root_block: Block,
     block_stack: [dynamic]Block,
@@ -125,7 +124,7 @@ wrap_layout :: proc() {
         }
 
         if block_state, block_state_ok := get_block_state_pointer(block.identifier); block_state_ok {
-            row := get_block_stride_pointer(block_state, block.grid_index.y + block.stride_length)
+            row := get_block_stride_pointer(block_state, block.grid_index.y + block.column_count)
 
             row.next_size.x = max(row.next_size.x, stride_size.x)
             row.next_size.y = max(row.next_size.y, stride_size.y)
@@ -172,13 +171,12 @@ size_layout :: proc(size: [2]f32) -> [2]f32 {
 
     if layout.is_next_item_size {
         layout.is_next_item_size = false
-        parent_size := get_block_inner_size(block)
-        divisor: f32 = 1
+        parent_size := block.size
 
-        if block.type == .Flex {
-            row := get_block_stride(block_state, block.stride_length + block.grid_index.y)
+        if block.type == .Flex && !block.is_auto_wrap {
+            row := get_block_stride(block_state, block.grid_index.y + block.column_count)
 
-            parent_size.x -= row.space + block.cell_gap.x * (f32(row.item_count) - 1)
+            parent_size.x -= row.space + block.cell_gap.x * f32(row.item_count)
             parent_size.x /= max(1, f32(row.space_count))
         }
 
@@ -208,7 +206,7 @@ position_layout :: proc(item_size: [2]f32) -> [2]f32 {
     block := get_block_pointer()
     block_state, block_state_ok := get_block_state_pointer(block.identifier)
 
-    inner_size := get_block_inner_size(block)
+    inner_size := block.size
 
     switch block.type {
     case .Flow, .Flex:
@@ -225,7 +223,7 @@ position_layout :: proc(item_size: [2]f32) -> [2]f32 {
             }
         }
     case .Grid:
-        if block.grid_index.x >= block.stride_length {
+        if block.grid_index.x >= block.column_count {
             wrap_layout()
         }
     }
@@ -245,7 +243,7 @@ position_layout :: proc(item_size: [2]f32) -> [2]f32 {
 
         #partial switch block.type {
         case .Flex:
-            row := get_block_stride_pointer(block_state, block.grid_index.y + block.stride_length)
+            row := get_block_stride_pointer(block_state, block.grid_index.y + block.column_count)
             row_size = row.size
             row_item_count = row.item_count
 
@@ -258,7 +256,7 @@ position_layout :: proc(item_size: [2]f32) -> [2]f32 {
             }
         case .Grid:
             column := get_block_stride_pointer(block_state, block.grid_index.x)
-            row := get_block_stride_pointer(block_state, block.grid_index.y + block.stride_length)
+            row := get_block_stride_pointer(block_state, block.grid_index.y + block.column_count)
 
             switch block.cursor.direction {
             case .Horizontal:
@@ -312,37 +310,45 @@ begin_block :: proc(
     position: [2]f32 = {},
     size: [2]f32 = {},
     inset: Inset = {},
-    cursor: Cursor = {},
+    sizing: Sizing = .Outer,
     type: Block_Type = .Flow,
     direction: Block_Direction = .Horizontal,
-    cell_gap: [2]f32 = {},
     align_content_x: Block_Align = .Start,
     align_content_y: Block_Align = .Start,
     align_items_x: Block_Align = .Start,
     align_items_y: Block_Align = .Start,
+    cell_gap: [2]f32 = {},
     is_auto_wrap: bool = false,
-    stride_length: i32 = 1,
+    column_count: i32 = 1,
     identifier: string = "",
+    cursor_direction: Cursor_Direction = .Horizontal,
 ) {
     block := make_block(
         position = position,
         size = size,
         inset = inset,
-        cursor = cursor,
         type = type,
         direction = direction,
-        cell_gap = cell_gap,
         align_content_x = align_content_x,
         align_content_y = align_content_y,
         align_items_x = align_items_x,
         align_items_y = align_items_y,
+        cell_gap = cell_gap,
         is_auto_wrap = is_auto_wrap,
-        stride_length = stride_length,
+        column_count = column_count,
         identifier = identifier,
+        cursor_direction = cursor_direction,
     )
     block_state := get_or_add_block_state(block.identifier)
 
-    resize_block(&block, block_state.content_size)
+    if sizing == .Inner {
+        block.size = size
+    } else {
+        set_block_outer_size(&block, size)
+    }
+
+    block.size.x = block.size.x != 0 ? block.size.x : block_state.content_size.x
+    block.size.y = block.size.y != 0 ? block.size.y : block_state.content_size.y
 
     advance_layout()
     block.position = position_layout(block.size)
@@ -359,7 +365,7 @@ end_block :: proc() {
     block := get_block_pointer()
 
     if block_state, block_state_ok := get_block_state_pointer(block.identifier); block_state_ok {
-        commit_block(block_state, block.cursor.total_size, block.grid_index, block.item_count)
+        update_block_state(block_state, block.cursor.total_size, block.grid_index, block.item_count)
     }
 
     layout.last_cell_size = pop_block().size

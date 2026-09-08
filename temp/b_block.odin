@@ -1,5 +1,7 @@
 package temp
 
+import glm "core:math/linalg/glsl"
+
 Block_Type :: enum u8 {
     Flow,
     Flex,
@@ -24,17 +26,17 @@ Block :: struct {
     position: [2]f32,
     size: [2]f32,
     inset: Inset,
-    cursor: Cursor,
     type: Block_Type,
     direction: Block_Direction,
-    cell_gap: [2]f32,
     align_content_x: Block_Align,
     align_content_y: Block_Align,
     align_items_x: Block_Align,
     align_items_y: Block_Align,
+    cell_gap: [2]f32,
     is_auto_wrap: bool,
-    stride_length: i32,
+    column_count: i32,
     identifier: string,
+    cursor: Cursor,
     grid_index: [2]i32,
     item_count: i32,
 }
@@ -43,50 +45,42 @@ make_block :: proc(
     position: [2]f32 = {},
     size: [2]f32 = {},
     inset: Inset = {},
-    cursor: Cursor = {},
     type: Block_Type = .Flow,
     direction: Block_Direction = .Horizontal,
-    cell_gap: [2]f32 = {},
     align_content_x: Block_Align = .Start,
     align_content_y: Block_Align = .Start,
     align_items_x: Block_Align = .Start,
     align_items_y: Block_Align = .Start,
+    cell_gap: [2]f32 = {},
     is_auto_wrap: bool = false,
-    stride_length: i32 = 1,
+    column_count: i32 = 1,
     identifier: string = "",
+    cursor_direction: Cursor_Direction = .Horizontal,
 ) -> Block {
     return {
         position = position,
         size = size,
         inset = inset,
-        cursor = cursor,
         type = type,
         direction = direction,
-        cell_gap = cell_gap,
         align_content_x = align_content_x,
         align_content_y = align_content_y,
         align_items_x = align_items_x,
         align_items_y = align_items_y,
+        cell_gap = cell_gap,
         is_auto_wrap = is_auto_wrap,
-        stride_length = stride_length,
+        column_count = column_count,
         identifier = identifier,
+        cursor = make_cursor(cursor_direction)
     }
 }
 
-get_block_inner_size :: proc(block: ^Block) -> [2]f32 {
-    return block.size - get_inset_size(block.inset)
+get_block_outer_size :: proc(block: ^Block) -> [2]f32 {
+    return block.size + get_inset_size(block.inset)
 }
 
-resize_block :: proc(block: ^Block, inner_size: [2]f32) {
-    inset_size := get_inset_size(block.inset)
-
-    if block.size.x == 0 && inner_size.x != 0 {
-        block.size.x = inner_size.x + inset_size.x
-    }
-
-    if block.size.y == 0 && inner_size.y != 0 {
-        block.size.y = inner_size.y + inset_size.y
-    }
+set_block_outer_size :: proc(block: ^Block, outer_size: [2]f32) {
+    block.size = glm.max(0, outer_size - get_inset_size(block.inset))
 }
 
 advance_block_cursor :: proc(block: ^Block, cell_size: [2]f32) {

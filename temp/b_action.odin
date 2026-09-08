@@ -52,7 +52,7 @@ get_action_color :: proc(action: Action, action_color: Action_Color) -> u32 {
         return action_color.hover
     case .Active:
         return action_color.active
+    case:
+        return action_color.base
     }
-
-    return action_color.base
 }
