@@ -35,7 +35,8 @@ Block :: struct {
     is_auto_wrap: bool,
     stride_length: i32,
     identifier: string,
-    grid: [2]i32,
+    grid_index: [2]i32,
+    item_count: i32,
 }
 
 make_block :: proc(
