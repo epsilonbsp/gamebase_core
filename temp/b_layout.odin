@@ -121,13 +121,6 @@ wrap_layout :: proc() {
     case .Flex:
         stride_size := wrap_block_cursor(block)
 
-        if (
-            (block.cursor.direction == .Horizontal && stride_size.y == 0) ||
-            (block.cursor.direction == .Vertical && stride_size.x == 0)
-        ) {
-            return
-        }
-
         if block_state, block_state_ok := get_block_state_pointer(block.identifier); block_state_ok {
             row := get_block_stride_pointer(block_state, block.grid_index.y + block.column_count)
 
@@ -394,9 +387,9 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
 
                 switch block.cursor.direction {
                 case .Horizontal:
-                    item_size.x = column.size.x * layout.next_item_width.value / 100
+                    item_size.x = column.size.x * layout.next_item_width.value / 100 - item_margin_size.x
                 case .Vertical:
-                    item_size.x = row.size.x * layout.next_item_width.value / 100
+                    item_size.x = row.size.x * layout.next_item_width.value / 100 - item_margin_size.x
                 }
             }
         }
@@ -413,12 +406,14 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
 
                 switch block.cursor.direction {
                 case .Horizontal:
-                    item_size.y = row.size.y * layout.next_item_height.value / 100
+                    item_size.y = row.size.y * layout.next_item_height.value / 100 - item_margin_size.y
                 case .Vertical:
-                    item_size.y = column.size.y * layout.next_item_height.value / 100
+                    item_size.y = column.size.y * layout.next_item_height.value / 100 - item_margin_size.y
                 }
             }
         }
+
+        item_size += item_margin_size
 
         // Position
         item_position := block.cursor.position
