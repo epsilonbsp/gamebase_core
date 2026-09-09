@@ -31,6 +31,12 @@ step :: proc() {
     renderer.clear(color = [4]f32{0.5, 0.5, 0.5, 1}, depth = 1)
 
     temp.begin()
-    test_grid0()
+
+    root_block := temp.get_root_block_pointer()
+    root_block.align_content_x = .Center
+    root_block.align_content_y = .Center
+
+    temp.text("Hello, World!")
+
     temp.end()
 }

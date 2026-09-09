@@ -1,5 +1,8 @@
 package temp
 
+import glm "core:math/linalg/glsl"
+import "core:fmt"
+
 layout: struct {
     root_block: Block,
     block_stack: [dynamic]Block,
@@ -20,6 +23,14 @@ layout: struct {
     next_item_height: Unit,
 
     next_item_margin: Inset,
+}
+
+get_root_block :: proc() -> Block {
+    return layout.root_block
+}
+
+get_root_block_pointer :: proc() -> ^Block {
+    return &layout.root_block
 }
 
 get_block :: proc() -> Block {
@@ -62,15 +73,15 @@ get_block_state_pointer :: proc(identifier: string) -> (^Block_State, bool) {
     return &layout.block_states[identifier]
 }
 
-add_block_state :: proc(identifier: string, block_state: Block_State) {
+set_block_state :: proc(identifier: string, block_state: Block_State) {
     layout.block_states[identifier] = block_state
 }
 
-get_or_add_block_state :: proc(identifier: string, block_state: Block_State = {}) -> Block_State {
+get_or_set_block_state :: proc(identifier: string, block_state: Block_State = {}) -> Block_State {
     _, ok := get_block_state(identifier)
 
     if !ok {
-        add_block_state(identifier, block_state)
+        set_block_state(identifier, block_state)
     }
 
     block_state, _ := get_block_state(identifier)
@@ -78,11 +89,11 @@ get_or_add_block_state :: proc(identifier: string, block_state: Block_State = {}
     return block_state
 }
 
-get_or_add_block_state_pointer :: proc(identifier: string, block_state: Block_State = {}) -> ^Block_State {
+get_or_set_block_state_pointer :: proc(identifier: string, block_state: Block_State = {}) -> ^Block_State {
     _, ok := get_block_state_pointer(identifier)
 
     if !ok {
-        add_block_state(identifier, block_state)
+        set_block_state(identifier, block_state)
     }
 
     block_state, _ := get_block_state_pointer(identifier)
@@ -100,6 +111,11 @@ clear_block_states :: proc() {
 
 destroy_layout :: proc() {
     delete(layout.block_stack)
+
+    for _, block_state in layout.block_states {
+        delete(block_state.strides)
+    }
+
     delete(layout.block_states)
 }
 
@@ -125,26 +141,33 @@ clear_layout :: proc() {
 
 wrap_layout :: proc() {
     block := get_block_pointer()
+    is_next_stride: bool
 
     switch block.type {
     case .Flow, .Grid:
-        wrap_block_cursor(block)
+        stride_size := wrap_block_cursor(block)
+        is_next_stride = glm.dot(stride_size, stride_size) > 0
     case .Flex:
         stride_size := wrap_block_cursor(block)
+        is_next_stride = glm.dot(stride_size, stride_size) > 0
 
-        if block_state, block_state_ok := get_block_state_pointer(block.identifier); block_state_ok {
-            row := get_block_stride_pointer(block_state, block.grid_index.y + block.column_count)
+        if is_next_stride {
+            if block_state, block_state_ok := get_block_state_pointer(block.identifier); block_state_ok {
+                row := get_block_stride_pointer(block_state, block.grid_index.y + block.column_count)
 
-            row.next_size.x = max(row.next_size.x, stride_size.x)
-            row.next_size.y = max(row.next_size.y, stride_size.y)
+                row.next_size.x = max(row.next_size.x, stride_size.x)
+                row.next_size.y = max(row.next_size.y, stride_size.y)
+            }
         }
     }
 
-    block.grid_index.x = 0
-    block.grid_index.y += 1
+    if is_next_stride {
+        block.grid_index.x = 0
+        block.grid_index.y += 1
+    }
 }
 
-advance_layout :: proc() {
+advance_layout :: proc(is_force_wrap: bool = false) {
     if layout.last_cell_size == {} {
         return
     }
@@ -155,7 +178,7 @@ advance_layout :: proc() {
     case .Horizontal:
         advance_block_cursor(block, layout.last_cell_size)
 
-        if layout.is_next_stride {
+        if is_force_wrap || layout.is_next_stride {
             layout.is_next_stride = false
 
             wrap_layout()
@@ -163,7 +186,7 @@ advance_layout :: proc() {
     case .Vertical:
         advance_block_cursor(block, layout.last_cell_size)
 
-        if !layout.is_same_stride {
+        if is_force_wrap || !layout.is_same_stride {
             wrap_layout()
         } else {
             layout.is_same_stride = false
@@ -256,7 +279,7 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
             case .Px:
                 item_size.x = layout.next_item_width.value
             case .Pc:
-                item_size.x = available_size.x * layout.next_item_width.value / 100 - item_margin_size.x
+                item_size.x = available_size.x * get_unit_factor(layout.next_item_width) - item_margin_size.x
             }
         }
 
@@ -267,7 +290,7 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
             case .Px:
                 item_size.y = layout.next_item_height.value
             case .Pc:
-                item_size.y = available_size.y * layout.next_item_height.value / 100 - item_margin_size.y
+                item_size.y = available_size.y * get_unit_factor(layout.next_item_height) - item_margin_size.y
             }
         }
 
@@ -474,7 +497,7 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
         position, size = handle_grid(item_size)
     }
 
-    position += block.position + {block.inset.left, -block.inset.top}
+    position += block.position + get_inset_offset(block.inset)
 
     block.grid_index.x += 1
     block.item_count += 1
@@ -488,6 +511,27 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
     layout.next_item_margin = {}
 
     return
+}
+
+begin_root_block :: proc(size: [2]f32) {
+    layout.root_block = make_block(
+        position = {},
+        size = size,
+        type = .Flow,
+        direction = .Vertical,
+        identifier = "Root",
+    )
+
+    get_or_set_block_state(layout.root_block.identifier)
+}
+
+end_root_block :: proc() {
+    advance_layout(true)
+
+    block := get_block_pointer()
+    block_state, _ := get_block_state_pointer(block.identifier)
+
+    update_block_state(block_state, block.cursor.total_size, block.grid_index, block.item_count)
 }
 
 begin_block :: proc(
@@ -523,7 +567,7 @@ begin_block :: proc(
         identifier = identifier,
         cursor_direction = cursor_direction,
     )
-    block_state := get_or_add_block_state(block.identifier)
+    block_state := get_or_set_block_state(block.identifier)
 
     if sizing == .Inner {
         block.size = size
@@ -543,8 +587,7 @@ begin_block :: proc(
 }
 
 end_block :: proc() {
-    advance_layout()
-    wrap_layout()
+    advance_layout(true)
 
     block := get_block_pointer()
 
@@ -569,31 +612,70 @@ item_position :: proc(position: [2]f32) {
     layout.next_item_position = position
 }
 
-item_width :: proc(width: Unit) {
+item_width0 :: proc(width: Unit) {
     layout.is_next_item_width = true
     layout.next_item_width = width
 }
 
-item_height :: proc(height: Unit) {
+item_width1 :: proc(width: f32, type: Unit_Type = .Px) {
+    layout.is_next_item_width = true
+    layout.next_item_width = make_unit(width, type)
+}
+
+item_width :: proc {
+    item_width0,
+    item_width1,
+}
+
+item_height0 :: proc(height: Unit) {
     layout.is_next_item_height = true
     layout.next_item_height = height
 }
 
-item_size_wh :: proc(width: Unit, height: Unit) {
+item_height1 :: proc(height: f32, type: Unit_Type = .Px) {
+    layout.is_next_item_height = true
+    layout.next_item_height = make_unit(height, type)
+}
+
+item_height :: proc {
+    item_height0,
+    item_height1,
+}
+
+item_size0 :: proc(width: Unit, height: Unit) {
     item_width(width)
     item_height(height)
 }
 
-item_size_vec2 :: proc(size: [2]Unit) {
+item_size1 :: proc(size: [2]Unit) {
     item_width(size.x)
     item_height(size.y)
 }
 
-item_size :: proc {
-    item_size_wh,
-    item_size_vec2,
+item_size2 :: proc(size: [2]f32, type: Unit_Type = .Px) {
+    item_width(size.x, type)
+    item_width(size.y, type)
 }
 
-item_margin :: proc(margin: Inset) {
+item_size :: proc {
+    item_size0,
+    item_size1,
+    item_size2,
+}
+
+item_margin0 :: proc(margin: Inset) {
     layout.next_item_margin = margin
+}
+
+item_margin1 :: proc(
+    left: f32 = 0, right: f32 = 0, bottom: f32 = 0, top: f32 = 0,
+    x: f32 = 0, y: f32 = 0,
+    all: f32 = 0,
+) {
+    layout.next_item_margin = make_inset(left, right, bottom, top, x, y, all)
+}
+
+item_margin :: proc {
+    item_margin0,
+    item_margin1,
 }

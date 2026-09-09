@@ -10,16 +10,27 @@ Unit :: struct {
     type: Unit_Type,
 }
 
-unit_px :: proc(value: f32) -> Unit {
+make_unit :: proc(value: f32, type: Unit_Type) -> Unit{
+    return {
+        value = value,
+        type = type,
+    }
+}
+
+px_unit :: proc(value: f32) -> Unit {
     return {
         value = value,
         type = .Px,
     }
 }
 
-unit_pc :: proc(value: f32) -> Unit {
+pc_unit :: proc(value: f32) -> Unit {
     return {
         value = value,
         type = .Pc,
     }
+}
+
+get_unit_factor :: proc(unit: Unit) -> f32 {
+    return unit.value / 100
 }

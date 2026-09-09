@@ -10,11 +10,11 @@ get_box_center :: proc(position: [2]f32, size: [2]f32) -> [2]f32 {
 }
 
 get_box_inner_position :: proc(position: [2]f32, inset: Inset) -> [2]f32 {
-    return position + {inset.left, -inset.top}
+    return position + get_inset_offset(inset)
 }
 
 get_box_outer_position :: proc(position: [2]f32, inset: Inset) -> [2]f32 {
-    return position - {inset.left, -inset.top}
+    return position - get_inset_offset(inset)
 }
 
 get_box_inner_size :: proc(size: [2]f32, inset: Inset) -> [2]f32 {

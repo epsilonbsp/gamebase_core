@@ -16,20 +16,16 @@ destroy :: proc() {
 begin :: proc() {
     window_size := platform.get_window_size_f32()
 
-    layout.root_block = make_block(
-        position = {},
-        size = window_size,
-        type = .Flow,
-        direction = .Vertical,
-        cell_gap = 4,
-    )
-
     clear_layout()
+
+    begin_root_block(window_size)
 
     imd.set_proj_view(imd.get_screen_projection(window_size), imd.get_identity_view())
 }
 
 end :: proc() {
+    end_root_block()
+
     window_size := platform.get_window_size()
 
     renderer.set_viewport(0, 0, window_size.x, window_size.y)
