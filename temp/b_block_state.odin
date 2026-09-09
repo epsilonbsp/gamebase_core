@@ -5,8 +5,8 @@ Block_Stride :: struct {
     next_size: [2]f32,
     item_count: i32,
     next_item_count: i32,
-    space: f32,
-    next_space: f32,
+    space: [2]f32,
+    next_space: [2]f32,
     space_count: i32,
     next_space_count: i32,
 }
