@@ -31,6 +31,6 @@ step :: proc() {
     renderer.clear(color = [4]f32{0.5, 0.5, 0.5, 1}, depth = 1)
 
     temp.begin()
-    test_flex2()
+    test_grid0()
     temp.end()
 }

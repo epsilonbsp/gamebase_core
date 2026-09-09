@@ -65,11 +65,14 @@ test_flex2 :: proc() {
     block := temp.get_block_pointer()
     imd.draw_2d_rect_tl(block.position, temp.get_block_outer_size(block), 0xaaaaaaff)
 
+    temp.item_width(temp.unit_pc(100))
     temp.rect(100, 0x0000ccff)
 
+    temp.item_width(temp.unit_pc(100))
     temp.item_height(temp.unit_pc(100))
     temp.rect({40, 40}, 0x0000ccff)
 
+    temp.item_width(temp.unit_pc(100))
     temp.rect(100, 0x0000ccff)
 
     temp.end_block()

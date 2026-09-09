@@ -1,5 +1,6 @@
 package temp
 
+import "core:fmt"
 layout: struct {
     root_block: Block,
     block_stack: [dynamic]Block,
@@ -168,18 +169,29 @@ advance_layout :: proc() {
     layout.last_cell_size = {}
 }
 
-size_layout :: proc(size: [2]f32) -> [2]f32 {
-    size := size
+position_layout :: proc(item_size: [2]f32) -> ([2]f32, [2]f32) {
+    if layout.is_next_item_position {
+        layout.is_next_item_position = false
+
+        return layout.next_item_position, item_size
+    }
 
     block := get_block_pointer()
     block_state, block_state_ok := get_block_state_pointer(block.identifier)
+
+    inner_size := block.size
+    item_size := item_size
+
+    if block.type == .Grid && block.grid_index.x >= block.column_count {
+        wrap_layout()
+    }
 
     if layout.is_next_item_width {
         layout.is_next_item_width = false
 
         switch layout.next_item_width.type {
         case .Px:
-            size.x = layout.next_item_width.value
+            item_size.x = layout.next_item_width.value
         case .Pc:
             parent_size := block.size.x
 
@@ -191,12 +203,12 @@ size_layout :: proc(size: [2]f32) -> [2]f32 {
             }
 
             if block.type == .Grid {
-                column := get_block_stride(block_state, block.grid_index.x)
+                column := get_block_stride(block_state, block.grid_index.x % block.column_count)
 
                 parent_size = column.size.x
             }
 
-            size.x = parent_size * layout.next_item_width.value / 100
+            item_size.x = parent_size * layout.next_item_width.value / 100
         }
     }
 
@@ -205,42 +217,27 @@ size_layout :: proc(size: [2]f32) -> [2]f32 {
 
         switch layout.next_item_height.type {
         case .Px:
-            size.x = layout.next_item_height.value
+            item_size.x = layout.next_item_height.value
         case .Pc:
             parent_size := block.size.y
 
             if block.type == .Flex && !block.is_auto_wrap {
                 row := get_block_stride(block_state, block.grid_index.y + block.column_count)
 
-                parent_size = row.size.y
+                parent_size = row.space.y
             }
 
             if block.type == .Grid {
-                row := get_block_stride(block_state, block.grid_index.x + block.column_count)
+                row := get_block_stride(block_state, block.grid_index.y + block.column_count)
 
                 parent_size = row.size.y
             }
 
-            size.y = parent_size * layout.next_item_height.value / 100
+            item_size.y = parent_size * layout.next_item_height.value / 100
         }
     }
 
-    return size
-}
-
-position_layout :: proc(item_size: [2]f32) -> [2]f32 {
-    if layout.is_next_item_position {
-        layout.is_next_item_position = false
-
-        return layout.next_item_position
-    }
-
-    block := get_block_pointer()
-    block_state, block_state_ok := get_block_state_pointer(block.identifier)
-
-    inner_size := block.size
-
-    switch block.type {
+    #partial switch block.type {
     case .Flow, .Flex:
         if block.is_auto_wrap {
             switch block.cursor.direction {
@@ -254,14 +251,10 @@ position_layout :: proc(item_size: [2]f32) -> [2]f32 {
                 }
             }
         }
-    case .Grid:
-        if block.grid_index.x >= block.column_count {
-            wrap_layout()
-        }
     }
 
     position := block.position + {block.inset.left, -block.inset.top} + block.cursor.position + {layout.next_item_margin.left, -layout.next_item_margin.top}
-    item_size := item_size + get_inset_size(layout.next_item_margin)
+    item_size = item_size + get_inset_size(layout.next_item_margin)
     cell_size := item_size
 
     content_size: [2]f32
@@ -281,10 +274,27 @@ position_layout :: proc(item_size: [2]f32) -> [2]f32 {
 
             row.next_item_count += 1
 
-            if layout.next_item_width.type != .Pc {
+            if layout.next_item_width.type == .Px && block.cursor.direction == .Horizontal {
+                row.next_space.x += item_size.x
+            }
+
+            if layout.next_item_height.type == .Px && block.cursor.direction == .Horizontal {
                 row.next_space.y = max(row.next_space.y, item_size.y)
-                row.next_space += block.cursor.direction == .Horizontal ? item_size.x : item_size.y
-            } else {
+            }
+
+            if layout.next_item_width.type == .Px && block.cursor.direction == .Vertical {
+                row.next_space.x = max(row.next_space.x, item_size.x)
+            }
+
+            if layout.next_item_height.type == .Px && block.cursor.direction == .Vertical {
+                row.next_space.y += item_size.y
+            }
+
+            if layout.next_item_width.type == .Pc && block.cursor.direction == .Horizontal {
+                row.next_space_count += 1
+            }
+
+            if layout.next_item_height.type == .Pc && block.cursor.direction == .Vertical {
                 row.next_space_count += 1
             }
         case .Grid:
@@ -338,7 +348,7 @@ position_layout :: proc(item_size: [2]f32) -> [2]f32 {
     layout.next_item_height = {}
     layout.next_item_margin = {}
 
-    return position
+    return position, item_size
 }
 
 begin_block :: proc(
@@ -386,7 +396,7 @@ begin_block :: proc(
     block.size.y = block.size.y != 0 ? block.size.y : block_state.content_size.y
 
     advance_layout()
-    block.position = position_layout(block.size)
+    block.position, block.size = position_layout(block.size)
 
     layout.last_cell_size = {}
 

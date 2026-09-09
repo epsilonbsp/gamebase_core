@@ -11,8 +11,7 @@ button :: proc(label: string) -> bool {
     content_size := text_info.size
     inset := style.button_padding
 
-    size := size_layout(get_box_outer_size(content_size, inset))
-    position := position_layout(size)
+    position, size := position_layout(get_box_outer_size(content_size, inset))
 
     inner_size := get_box_inner_size(size, inset)
     inner_position := get_box_inner_position(position, inset)

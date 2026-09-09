@@ -19,6 +19,11 @@ test_grid0 :: proc() {
     temp.rect(100, 0xcc0000ff)
     temp.rect(100, 0x00cc00ff)
     temp.rect(100, 0x0000ccff)
+
+    // temp.item_width(temp.unit_pc(100))
+    // temp.item_height(temp.unit_pc(100))
+    temp.rect(50, 0xcccc00ff)
+
     temp.rect(100, 0xcccc00ff)
 
     temp.end_block()
