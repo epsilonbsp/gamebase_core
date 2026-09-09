@@ -13,6 +13,7 @@ test_grid0 :: proc() {
         align_items_x = .Center,
         align_items_y= .Center,
         identifier = "Grid",
+        cell_gap = 4,
     )
 
     block := temp.get_block_pointer()
@@ -22,11 +23,12 @@ test_grid0 :: proc() {
     temp.rect(100, 0x00cc00ff)
     temp.rect(100, 0x0000ccff)
 
-    temp.item_width(temp.unit_pc(50))
-    temp.item_height(temp.unit_pc(50))
+    temp.item_width(temp.unit_pc(100))
+    temp.item_height(temp.unit_pc(100))
+    temp.item_margin(temp.make_inset(all = 4))
     temp.rect(50, 0xcccc00ff)
 
-    temp.rect(100, 0xcccc00ff)
+    temp.rect(100, 0xccccccff)
 
     temp.end_block()
 }

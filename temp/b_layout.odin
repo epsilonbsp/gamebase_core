@@ -1,19 +1,24 @@
 package temp
 
-import "core:fmt"
 layout: struct {
     root_block: Block,
     block_stack: [dynamic]Block,
     block_states: map[string]Block_State,
+
     last_cell_size: [2]f32,
+
     is_next_stride: bool,
     is_same_stride: bool,
+
     is_next_item_position: bool,
     next_item_position: [2]f32,
+
     is_next_item_width: bool,
     next_item_width: Unit,
+
     is_next_item_height: bool,
     next_item_height: Unit,
+
     next_item_margin: Inset,
 }
 
@@ -100,15 +105,21 @@ destroy_layout :: proc() {
 
 clear_layout :: proc() {
     clear_blocks()
+
     layout.last_cell_size = {}
+
     layout.is_next_stride = false
     layout.is_same_stride = false
+
     layout.is_next_item_position = false
     layout.next_item_position = {}
+
     layout.is_next_item_width = false
     layout.next_item_width = {}
+
     layout.is_next_item_height = false
     layout.next_item_height = {}
+
     layout.next_item_margin = {}
 }
 
@@ -162,17 +173,82 @@ advance_layout :: proc() {
     layout.last_cell_size = {}
 }
 
+get_layout_flow_available_size :: proc() -> ([2]f32) {
+    block := get_block_pointer()
+
+    return block.size
+}
+
+get_layout_flex_available_size :: proc() -> (size: [2]f32) {
+    block := get_block_pointer()
+    block_state, block_state_ok := get_block_state_pointer(block.identifier)
+
+    size = block.size
+
+    if block_state_ok {
+        row := get_block_stride(block_state, block.grid_index.y + block.column_count)
+
+        switch block.cursor.direction {
+        case .Horizontal:
+            if !block.is_auto_wrap {
+                size.x -= row.space.x + block.cell_gap.x * (f32(row.item_count) - 1)
+                size.x /= max(1, f32(row.space_count))
+            }
+
+            size.y = row.size.y
+        case .Vertical:
+            size.x = row.size.x
+
+            if !block.is_auto_wrap {
+                size.y -= row.space.y + block.cell_gap.x * (f32(row.item_count) - 1)
+                size.y /= max(1, f32(row.space_count))
+            }
+        }
+    }
+
+    return
+}
+
+get_layout_grid_available_size :: proc() -> (size: [2]f32) {
+    block := get_block_pointer()
+    block_state, block_state_ok := get_block_state_pointer(block.identifier)
+
+    size = block.size
+
+    if block_state_ok {
+        column := get_block_stride(block_state, block.grid_index.x)
+        row := get_block_stride(block_state, block.grid_index.y + block.column_count)
+
+        switch block.cursor.direction {
+        case .Horizontal:
+            return {column.size.x, row.size.y}
+        case .Vertical:
+            return {row.size.x, column.size.y}
+        }
+    }
+
+    return
+}
+
+get_layout_block_available_size :: proc() -> (size: [2]f32) {
+    block := get_block_pointer()
+
+    switch block.type {
+    case .Flow:
+        size = #force_inline get_layout_flow_available_size()
+    case .Flex:
+        size = #force_inline get_layout_flex_available_size()
+    case .Grid:
+        size = #force_inline get_layout_grid_available_size()
+    }
+
+    return
+}
+
 position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
-    handle_flow :: proc(item_size: [2]f32) -> ([2]f32, [2]f32) {
-        block := get_block_pointer()
-        block_state, block_state_ok := get_block_state_pointer(block.identifier)
-
-        inner_size := block.size
+    handle_size :: proc(item_size: [2]f32, item_margin_size: [2]f32, available_size: [2]f32) -> [2]f32 {
         item_size := item_size
-        item_margin_offset := get_inset_offset(layout.next_item_margin)
-        item_margin_size := get_inset_size(layout.next_item_margin)
 
-        // Size
         if layout.is_next_item_width {
             layout.is_next_item_width = false
 
@@ -180,7 +256,7 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
             case .Px:
                 item_size.x = layout.next_item_width.value
             case .Pc:
-                item_size.x = inner_size.x * layout.next_item_width.value / 100 - item_margin_size.x
+                item_size.x = available_size.x * layout.next_item_width.value / 100 - item_margin_size.x
             }
         }
 
@@ -191,10 +267,23 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
             case .Px:
                 item_size.y = layout.next_item_height.value
             case .Pc:
-                item_size.y = inner_size.y * layout.next_item_height.value / 100 - item_margin_size.y
+                item_size.y = available_size.y * layout.next_item_height.value / 100 - item_margin_size.y
             }
         }
 
+        return item_size
+    }
+
+    handle_flow :: proc(item_size: [2]f32) -> ([2]f32, [2]f32) {
+        block := get_block_pointer()
+        block_state, block_state_ok := get_block_state_pointer(block.identifier)
+
+        inner_size := block.size
+
+        // Size
+        item_margin_offset := get_inset_offset(layout.next_item_margin)
+        item_margin_size := get_inset_size(layout.next_item_margin)
+        item_size := handle_size(item_size, item_margin_size, get_layout_flow_available_size())
         item_size += item_margin_size
 
         // Position
@@ -230,59 +319,11 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
         block_state, block_state_ok := get_block_state_pointer(block.identifier)
 
         inner_size := block.size
-        item_size := item_size
-        item_margin_offset := get_inset_offset(layout.next_item_margin)
-        item_margin_size := get_inset_size(layout.next_item_margin)
 
         // Size
-        if layout.is_next_item_width {
-            layout.is_next_item_width = false
-
-            switch layout.next_item_width.type {
-            case .Px:
-                item_size.x = layout.next_item_width.value
-            case .Pc:
-                row := get_block_stride(block_state, block.grid_index.y + block.column_count)
-                parent_width := inner_size.x
-
-                #partial switch block.cursor.direction {
-                case .Horizontal:
-                    if !block.is_auto_wrap {
-                        parent_width -= row.space.x + block.cell_gap.x * (f32(row.item_count) - 1)
-                        parent_width /= max(1, f32(row.space_count))
-                    }
-                case .Vertical:
-                    parent_width = row.size.x
-                }
-
-                item_size.x = parent_width * layout.next_item_width.value / 100 - item_margin_size.x
-            }
-        }
-
-        if layout.is_next_item_height {
-            layout.is_next_item_height = false
-
-            switch layout.next_item_height.type {
-            case .Px:
-                item_size.y = layout.next_item_height.value
-            case .Pc:
-                row := get_block_stride(block_state, block.grid_index.y + block.column_count)
-                parent_height := inner_size.y
-
-                #partial switch block.cursor.direction {
-                case .Horizontal:
-                    parent_height = row.size.y
-                case .Vertical:
-                    if !block.is_auto_wrap {
-                        parent_height -= row.space.y + block.cell_gap.x * (f32(row.item_count) - 1)
-                        parent_height /= max(1, f32(row.space_count))
-                    }
-                }
-
-                item_size.y = parent_height * layout.next_item_height.value / 100 - item_margin_size.y
-            }
-        }
-
+        item_margin_offset := get_inset_offset(layout.next_item_margin)
+        item_margin_size := get_inset_size(layout.next_item_margin)
+        item_size := handle_size(item_size, item_margin_size, get_layout_flex_available_size())
         item_size += item_margin_size
 
         // Position
@@ -366,53 +407,15 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
         block_state, block_state_ok := get_block_state_pointer(block.identifier)
 
         inner_size := block.size
-        item_size := item_size
-        item_margin_offset := get_inset_offset(layout.next_item_margin)
-        item_margin_size := get_inset_size(layout.next_item_margin)
 
         if block.grid_index.x >= block.column_count {
             wrap_layout()
         }
 
         // Size
-        if layout.is_next_item_width {
-            layout.is_next_item_width = false
-
-            switch layout.next_item_width.type {
-            case .Px:
-                item_size.x = layout.next_item_width.value
-            case .Pc:
-                column := get_block_stride(block_state, block.grid_index.x)
-                row := get_block_stride(block_state, block.grid_index.y + block.column_count)
-
-                switch block.cursor.direction {
-                case .Horizontal:
-                    item_size.x = column.size.x * layout.next_item_width.value / 100 - item_margin_size.x
-                case .Vertical:
-                    item_size.x = row.size.x * layout.next_item_width.value / 100 - item_margin_size.x
-                }
-            }
-        }
-
-        if layout.is_next_item_height {
-            layout.is_next_item_height = false
-
-            switch layout.next_item_height.type {
-            case .Px:
-                item_size.y = layout.next_item_height.value
-            case .Pc:
-                column := get_block_stride(block_state, block.grid_index.x)
-                row := get_block_stride(block_state, block.grid_index.y + block.column_count)
-
-                switch block.cursor.direction {
-                case .Horizontal:
-                    item_size.y = row.size.y * layout.next_item_height.value / 100 - item_margin_size.y
-                case .Vertical:
-                    item_size.y = column.size.y * layout.next_item_height.value / 100 - item_margin_size.y
-                }
-            }
-        }
-
+        item_margin_offset := get_inset_offset(layout.next_item_margin)
+        item_margin_size := get_inset_size(layout.next_item_margin)
+        item_size := handle_size(item_size, item_margin_size, get_layout_grid_available_size())
         item_size += item_margin_size
 
         // Position
@@ -454,7 +457,10 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
     if layout.is_next_item_position {
         layout.is_next_item_position = false
 
-        return layout.next_item_position, item_size
+        position = layout.next_item_position + get_inset_offset(layout.next_item_margin)
+        size = handle_size(item_size, get_inset_size(layout.next_item_margin), get_layout_grid_available_size())
+
+        return
     }
 
     block := get_block_pointer()
@@ -475,8 +481,10 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
 
     layout.is_next_item_width = false
     layout.next_item_width = {}
+
     layout.is_next_item_height = false
     layout.next_item_height = {}
+
     layout.next_item_margin = {}
 
     return
@@ -571,7 +579,7 @@ item_height :: proc(height: Unit) {
     layout.next_item_height = height
 }
 
-item_size_xy :: proc(width: Unit, height: Unit) {
+item_size_wh :: proc(width: Unit, height: Unit) {
     item_width(width)
     item_height(height)
 }
@@ -582,7 +590,7 @@ item_size_vec2 :: proc(size: [2]Unit) {
 }
 
 item_size :: proc {
-    item_size_xy,
+    item_size_wh,
     item_size_vec2,
 }
 
