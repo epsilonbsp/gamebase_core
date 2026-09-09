@@ -10,6 +10,8 @@ test_grid0 :: proc() {
         type = .Grid,
         direction = .Horizontal,
         column_count = 3,
+        align_items_x = .Center,
+        align_items_y= .Center,
         identifier = "Grid",
     )
 
@@ -20,8 +22,8 @@ test_grid0 :: proc() {
     temp.rect(100, 0x00cc00ff)
     temp.rect(100, 0x0000ccff)
 
-    // temp.item_width(temp.unit_pc(100))
-    // temp.item_height(temp.unit_pc(100))
+    temp.item_width(temp.unit_pc(50))
+    temp.item_height(temp.unit_pc(50))
     temp.rect(50, 0xcccc00ff)
 
     temp.rect(100, 0xcccc00ff)

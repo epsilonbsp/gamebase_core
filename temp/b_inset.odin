@@ -20,6 +20,10 @@ make_inset :: proc(
     }
 }
 
+get_inset_offset :: proc(inset: Inset) -> [2]f32 {
+    return {inset.left, -inset.top}
+}
+
 get_inset_size :: proc(inset: Inset) -> [2]f32 {
     return {inset.left + inset.right, inset.bottom + inset.top}
 }
