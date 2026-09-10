@@ -106,10 +106,8 @@ end_root_block :: proc() {
 }
 
 begin_block :: proc(
-    position: [2]f32 = {},
-    size: [2]f32 = {},
     inset: Inset = {},
-    sizing: Sizing = .Outer,
+    cell_gap: [2]f32 = {},
     type: Block_Type = .Flow,
     mode: Block_Mode = .Same_Stride,
     direction: Block_Direction = .Horizontal,
@@ -117,15 +115,13 @@ begin_block :: proc(
     align_content_y: Block_Align = .Start,
     align_items_x: Block_Align = .Start,
     align_items_y: Block_Align = .Start,
-    cell_gap: [2]f32 = {},
     is_auto_wrap: bool = false,
     column_count: i32 = 1,
     identifier: string = "",
 ) {
     block := make_block(
-        position = position,
-        size = size,
         inset = inset,
+        cell_gap = cell_gap,
         type = type,
         mode = mode,
         direction = direction,
@@ -133,24 +129,17 @@ begin_block :: proc(
         align_content_y = align_content_y,
         align_items_x = align_items_x,
         align_items_y = align_items_y,
-        cell_gap = cell_gap,
         is_auto_wrap = is_auto_wrap,
         column_count = column_count,
         identifier = identifier,
     )
     block_state := get_or_set_block_state(block.identifier)
 
-    if sizing == .Inner {
-        block.size = size
-    } else {
-        set_block_outer_size(&block, size)
-    }
+    advance_layout()
+    block.position, block.size = position_layout(block.size)
 
     block.size.x = block.size.x != 0 ? block.size.x : block_state.content_size.x
     block.size.y = block.size.y != 0 ? block.size.y : block_state.content_size.y
-
-    advance_layout()
-    block.position, block.size = position_layout(block.size)
 
     layout.last_cell_size = {}
 
@@ -167,5 +156,4 @@ end_block :: proc() {
     }
 
     layout.last_cell_size = pop_block().size
-    advance_layout()
 }

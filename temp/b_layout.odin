@@ -83,7 +83,7 @@ wrap_layout :: proc() {
 }
 
 advance_layout :: proc(is_force_wrap: bool = false) {
-    if layout.last_cell_size == {} {
+    if glm.dot(layout.last_cell_size, layout.last_cell_size) == 0 {
         return
     }
 
@@ -413,7 +413,7 @@ item_size1 :: proc(size: [2]Unit) {
 
 item_size2 :: proc(size: [2]f32, type: Unit_Type = .Px) {
     item_width(size.x, type)
-    item_width(size.y, type)
+    item_height(size.y, type)
 }
 
 item_size :: proc {
