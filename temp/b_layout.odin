@@ -227,30 +227,25 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
 
             row.next_item_count += 1
 
-            switch layout.next_item_width.type {
-            case .Px:
-                switch block.direction {
-                case .Horizontal:
+            switch block.direction {
+            case .Horizontal:
+                if layout.next_item_width.type == .Px {
                     row.next_space.x += item_size.x
-                case .Vertical:
-                    row.next_space.x = max(row.next_space.x, item_size.x)
-                }
-            case .Pc:
-                if block.direction == .Horizontal {
+                } else {
                     row.next_space_count += 1
                 }
-            }
 
-            switch layout.next_item_height.type {
-            case .Px:
-                switch block.direction {
-                case .Horizontal:
+                if layout.next_item_height.type == .Px {
                     row.next_space.y = max(row.next_space.y, item_size.y)
-                case .Vertical:
-                    row.next_space.y += item_size.y
                 }
-            case .Pc:
-                if block.direction == .Vertical {
+            case .Vertical:
+                if layout.next_item_width.type == .Px {
+                    row.next_space.x = max(row.next_space.x, item_size.x)
+                }
+
+                if layout.next_item_height.type == .Px {
+                    row.next_space.y += item_size.y
+                } else {
                     row.next_space_count += 1
                 }
             }
