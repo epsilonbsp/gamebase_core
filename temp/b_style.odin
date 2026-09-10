@@ -7,9 +7,19 @@ Style :: struct {
     text_color: u32,
 
     button_padding: Inset,
-    button_text: Typography,
     button_color: Action_Color,
-    button_text_color: Action_Color,
+    button_text: Typography,
+    button_text_color: u32,
+
+    checkbox_size: f32,
+    checkbox_color: Action_Color,
+    checkbox_border: f32,
+    checkbox_border_color: Action_Color,
+    checkbox_check_size: f32,
+    checkbox_check_color: Action_Color,
+    checkbox_gap: f32,
+    checkbox_text: Typography,
+    checkbox_text_color: u32,
 }
 
 Style_Var :: struct {
@@ -37,20 +47,41 @@ get_default_style :: proc() -> Style {
         text_color = 0xffffffff,
 
         button_padding = make_inset(x = 6, y = 3),
-        button_text = {
-            font_size = 12,
-            line_height = 18,
-        },
-        button_color = {
+            button_color = {
             base = 0x6f3a3aff,
             hover = 0xa85050ff,
             active = 0xd07070ff,
         },
-        button_text_color = {
-            base = 0xffffffff,
-            hover = 0xffffffff,
-            active = 0xffffffff
+        button_text = {
+            font_size = 12,
+            line_height = 18,
         },
+        button_text_color = 0xffffffff,
+
+        checkbox_size = 18,
+        checkbox_color = {
+            base = 0x221111ff,
+            hover = 0x4a2222ff,
+            active = 0x783333ff,
+        },
+        checkbox_border = 1,
+        checkbox_border_color = {
+            base = 0x553333ff,
+            hover = 0x884c4cff,
+            active = 0xae6666ff,
+        },
+        checkbox_check_size = 10,
+        checkbox_check_color = {
+            base = 0x442222ff,
+            hover = 0x803838ff,
+            active = 0xaa5050ff,
+        },
+        checkbox_gap = 2,
+        checkbox_text = {
+            font_size = 12,
+            line_height = 18,
+        },
+        checkbox_text_color = 0xffffffff,
     }
 }
 

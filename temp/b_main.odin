@@ -16,8 +16,6 @@ destroy :: proc() {
 begin :: proc() {
     window_size := platform.get_window_size_f32()
 
-    clear_layout()
-
     begin_root_block(window_size)
 
     imd.set_proj_view(imd.get_screen_projection(window_size), imd.get_identity_view())
@@ -25,6 +23,9 @@ begin :: proc() {
 
 end :: proc() {
     end_root_block()
+
+    clear_layout()
+    clear_inputs()
 
     window_size := platform.get_window_size()
 

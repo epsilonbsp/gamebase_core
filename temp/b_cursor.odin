@@ -11,7 +11,7 @@ Cursor :: struct {
     total_size: [2]f32,
 }
 
-advance_cursor :: proc(cursor: ^Cursor, direction: Cursor_Direction, cell_size: [2]f32, cell_gap: f32) {
+advance_cursor :: proc(cursor: ^Cursor, direction: Cursor_Direction, cell_size: [2]f32, cell_gap: f32 = 0) {
     switch direction {
     case .Horizontal:
         if cell_size.x == 0 {
@@ -40,7 +40,7 @@ advance_cursor :: proc(cursor: ^Cursor, direction: Cursor_Direction, cell_size: 
     }
 }
 
-wrap_cursor :: proc(cursor: ^Cursor, direction: Cursor_Direction, cell_gap: f32) -> [2]f32 {
+wrap_cursor :: proc(cursor: ^Cursor, direction: Cursor_Direction, cell_gap: f32 = 0) -> [2]f32 {
     switch direction {
     case .Horizontal:
         if cursor.stride_size.y == 0 {
