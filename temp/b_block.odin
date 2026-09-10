@@ -8,6 +8,11 @@ Block_Type :: enum u8 {
     Grid,
 }
 
+Block_Mode :: enum u8 {
+    Same_Stride,
+    Next_Stride,
+}
+
 Block_Direction :: enum u8 {
     Horizontal,
     Vertical,
@@ -27,6 +32,7 @@ Block :: struct {
     size: [2]f32,
     inset: Inset,
     type: Block_Type,
+    mode: Block_Mode,
     direction: Block_Direction,
     align_content_x: Block_Align,
     align_content_y: Block_Align,
@@ -46,6 +52,7 @@ make_block :: proc(
     size: [2]f32 = {},
     inset: Inset = {},
     type: Block_Type = .Flow,
+    mode: Block_Mode = .Same_Stride,
     direction: Block_Direction = .Horizontal,
     align_content_x: Block_Align = .Start,
     align_content_y: Block_Align = .Start,
@@ -55,13 +62,13 @@ make_block :: proc(
     is_auto_wrap: bool = false,
     column_count: i32 = 1,
     identifier: string = "",
-    cursor_direction: Cursor_Direction = .Horizontal,
 ) -> Block {
     return {
         position = position,
         size = size,
         inset = inset,
         type = type,
+        mode = mode,
         direction = direction,
         align_content_x = align_content_x,
         align_content_y = align_content_y,
@@ -71,7 +78,6 @@ make_block :: proc(
         is_auto_wrap = is_auto_wrap,
         column_count = column_count,
         identifier = identifier,
-        cursor = make_cursor(cursor_direction)
     }
 }
 
@@ -84,11 +90,11 @@ set_block_outer_size :: proc(block: ^Block, outer_size: [2]f32) {
 }
 
 advance_block_cursor :: proc(block: ^Block, cell_size: [2]f32) {
-    advance_cursor(&block.cursor, cell_size, block.cursor.direction == .Horizontal ? block.cell_gap.x : block.cell_gap.y)
+    advance_cursor(&block.cursor, Cursor_Direction(block.direction), cell_size, block.direction == .Horizontal ? block.cell_gap.x : block.cell_gap.y)
 }
 
 wrap_block_cursor :: proc(block: ^Block) -> [2]f32 {
-    return wrap_cursor(&block.cursor, block.cursor.direction == .Horizontal ? block.cell_gap.y : block.cell_gap.x)
+    return wrap_cursor(&block.cursor, Cursor_Direction(block.direction), block.direction == .Horizontal ? block.cell_gap.y : block.cell_gap.x)
 }
 
 get_block_flow_available_size :: proc(block: ^Block) -> [2]f32 {
@@ -101,7 +107,7 @@ get_block_flex_available_size :: proc(block: ^Block, block_state: ^Block_State, 
     if block_state_ok {
         row := get_block_stride(block_state, block.grid_index.y + block.column_count)
 
-        switch block.cursor.direction {
+        switch block.direction {
         case .Horizontal:
             if !block.is_auto_wrap {
                 size.x -= row.space.x + block.cell_gap.x * (f32(row.item_count) - 1)
@@ -127,7 +133,7 @@ get_block_grid_available_size :: proc(block: ^Block, block_state: ^Block_State, 
         column := get_block_stride(block_state, block.grid_index.x)
         row := get_block_stride(block_state, block.grid_index.y + block.column_count)
 
-        switch block.cursor.direction {
+        switch block.direction {
         case .Horizontal:
             return {column.size.x, row.size.y}
         case .Vertical:

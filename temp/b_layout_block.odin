@@ -89,7 +89,7 @@ begin_root_block :: proc(size: [2]f32) {
         position = {},
         size = size,
         type = .Flow,
-        direction = .Vertical,
+        mode = .Next_Stride,
         identifier = "Root",
     )
 
@@ -111,6 +111,7 @@ begin_block :: proc(
     inset: Inset = {},
     sizing: Sizing = .Outer,
     type: Block_Type = .Flow,
+    mode: Block_Mode = .Same_Stride,
     direction: Block_Direction = .Horizontal,
     align_content_x: Block_Align = .Start,
     align_content_y: Block_Align = .Start,
@@ -120,13 +121,13 @@ begin_block :: proc(
     is_auto_wrap: bool = false,
     column_count: i32 = 1,
     identifier: string = "",
-    cursor_direction: Cursor_Direction = .Horizontal,
 ) {
     block := make_block(
         position = position,
         size = size,
         inset = inset,
         type = type,
+        mode = mode,
         direction = direction,
         align_content_x = align_content_x,
         align_content_y = align_content_y,
@@ -136,7 +137,6 @@ begin_block :: proc(
         is_auto_wrap = is_auto_wrap,
         column_count = column_count,
         identifier = identifier,
-        cursor_direction = cursor_direction,
     )
     block_state := get_or_set_block_state(block.identifier)
 

@@ -89,8 +89,8 @@ advance_layout :: proc(is_force_wrap: bool = false) {
 
     block := get_block_pointer()
 
-    switch block.direction {
-    case .Horizontal:
+    switch block.mode {
+    case .Same_Stride:
         advance_block_cursor(block, layout.last_cell_size)
 
         if is_force_wrap || layout.is_next_stride {
@@ -98,7 +98,7 @@ advance_layout :: proc(is_force_wrap: bool = false) {
 
             wrap_layout()
         }
-    case .Vertical:
+    case .Next_Stride:
         advance_block_cursor(block, layout.last_cell_size)
 
         if is_force_wrap || !layout.is_same_stride {
@@ -163,7 +163,7 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
         item_position := block.cursor.position
 
         if block.is_auto_wrap {
-            switch block.cursor.direction {
+            switch block.direction {
             case .Horizontal:
                 if item_position.x + item_size.x > inner_size.x {
                     wrap_layout()
@@ -203,7 +203,7 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
         item_position := block.cursor.position
 
         if block.is_auto_wrap {
-            switch block.cursor.direction {
+            switch block.direction {
             case .Horizontal:
                 if item_position.x + item_size.x > inner_size.x {
                     wrap_layout()
@@ -229,28 +229,28 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
 
             switch layout.next_item_width.type {
             case .Px:
-                switch block.cursor.direction {
+                switch block.direction {
                 case .Horizontal:
                     row.next_space.x += item_size.x
                 case .Vertical:
                     row.next_space.x = max(row.next_space.x, item_size.x)
                 }
             case .Pc:
-                if block.cursor.direction == .Horizontal {
+                if block.direction == .Horizontal {
                     row.next_space_count += 1
                 }
             }
 
             switch layout.next_item_height.type {
             case .Px:
-                switch block.cursor.direction {
+                switch block.direction {
                 case .Horizontal:
                     row.next_space.y = max(row.next_space.y, item_size.y)
                 case .Vertical:
                     row.next_space.y += item_size.y
                 }
             case .Pc:
-                if block.cursor.direction == .Vertical {
+                if block.direction == .Vertical {
                     row.next_space_count += 1
                 }
             }
@@ -258,7 +258,7 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
             align_x(&item_position, block.align_content_x, inner_size.x, content_size.x)
             align_y(&item_position, block.align_content_y, inner_size.y, content_size.y)
 
-            switch block.cursor.direction {
+            switch block.direction {
             case .Horizontal:
                 justify_x(&item_position, block.align_content_x, inner_size.x, row_size.x, row_item_count, block.grid_index.x)
                 justify_y(&item_position, block.align_content_y, inner_size.y, content_size.y, content_grid.y, block.grid_index.y)
@@ -301,7 +301,7 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
 
             content_size := block_state.content_size
 
-            switch block.cursor.direction {
+            switch block.direction {
             case .Horizontal:
                 cell_size.x = max(column.size.x, item_size.x)
                 cell_size.y = max(row.size.y, item_size.y)

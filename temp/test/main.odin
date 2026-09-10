@@ -31,6 +31,20 @@ step :: proc() {
     renderer.clear(color = [4]f32{0.5, 0.5, 0.5, 1}, depth = 1)
 
     temp.begin()
-    test_flow0()
+
+    root_block := temp.get_root_block_pointer()
+    root_block.type = .Flex
+    root_block.mode = .Same_Stride
+    root_block.direction = .Vertical
+    root_block.align_content_x = .Center
+    root_block.align_items_x = .Center
+    root_block.align_content_y = .Center
+
+    temp.text("Hello, World!")
+    temp.text("Hello, Worl dassad asd !")
+    temp.text("Hello, World!")
+    temp.text("Hello, Worlasdsad d!")
+    temp.text("Hello, World!")
+
     temp.end()
 }

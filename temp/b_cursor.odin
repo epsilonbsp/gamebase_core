@@ -6,24 +6,13 @@ Cursor_Direction :: enum u8 {
 }
 
 Cursor :: struct {
-    direction: Cursor_Direction,
     position: [2]f32,
     stride_size: [2]f32,
     total_size: [2]f32,
 }
 
-make_cursor :: proc(direction: Cursor_Direction) -> Cursor {
-    return {
-        direction = direction,
-    }
-}
-
-reset_cursor :: proc(cursor: ^Cursor) {
-    cursor^ = {}
-}
-
-advance_cursor :: proc(cursor: ^Cursor, cell_size: [2]f32, cell_gap: f32) {
-    switch cursor.direction {
+advance_cursor :: proc(cursor: ^Cursor, direction: Cursor_Direction, cell_size: [2]f32, cell_gap: f32) {
+    switch direction {
     case .Horizontal:
         if cell_size.x == 0 {
             return
@@ -51,8 +40,8 @@ advance_cursor :: proc(cursor: ^Cursor, cell_size: [2]f32, cell_gap: f32) {
     }
 }
 
-wrap_cursor :: proc(cursor: ^Cursor, cell_gap: f32) -> [2]f32 {
-    switch cursor.direction {
+wrap_cursor :: proc(cursor: ^Cursor, direction: Cursor_Direction, cell_gap: f32) -> [2]f32 {
+    switch direction {
     case .Horizontal:
         if cursor.stride_size.y == 0 {
             return {}
