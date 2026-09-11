@@ -1,10 +1,5 @@
 package temp
 
-Sizing :: enum u8 {
-    Inner,
-    Outer,
-}
-
 get_box_center :: proc(position: [2]f32, size: [2]f32) -> [2]f32 {
     return position + {size.x / 2, -size.y / 2}
 }

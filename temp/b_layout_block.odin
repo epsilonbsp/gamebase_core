@@ -1,5 +1,8 @@
 package temp
 
+import imd "../imd"
+import platform "../platform"
+
 get_root_block :: proc() -> Block {
     return layout.root_block
 }
@@ -106,7 +109,8 @@ end_root_block :: proc() {
 }
 
 begin_block :: proc(
-    inset: Inset = {},
+    padding: Inset = {},
+    border: Inset = {},
     cell_gap: [2]f32 = {},
     type: Block_Type = .Flow,
     mode: Block_Mode = .Same_Stride,
@@ -115,12 +119,15 @@ begin_block :: proc(
     align_content_y: Block_Align = .Start,
     align_items_x: Block_Align = .Start,
     align_items_y: Block_Align = .Start,
+    overflow_x: Block_Overflow = .Visible,
+    overflow_y: Block_Overflow = .Visible,
     is_auto_wrap: bool = false,
     column_count: i32 = 1,
     identifier: string = "",
 ) {
     block := make_block(
-        inset = inset,
+        padding = padding,
+        border = border,
         cell_gap = cell_gap,
         type = type,
         mode = mode,
@@ -129,6 +136,8 @@ begin_block :: proc(
         align_content_y = align_content_y,
         align_items_x = align_items_x,
         align_items_y = align_items_y,
+        overflow_x = overflow_x,
+        overflow_y = overflow_y,
         is_auto_wrap = is_auto_wrap,
         column_count = column_count,
         identifier = identifier,
@@ -136,14 +145,40 @@ begin_block :: proc(
     block_state := get_or_set_block_state(block.identifier)
 
     advance_layout()
-    block.position, block.size = position_layout(block.size)
+    block.position, block.size = position_layout({})
 
-    block.size.x = block.size.x != 0 ? block.size.x : block_state.content_size.x
-    block.size.y = block.size.y != 0 ? block.size.y : block_state.content_size.y
+    outer_size := get_box_outer_size(block_state.content_size, get_block_inset(&block))
+
+    block.size.x = block.size.x != 0 ? block.size.x : outer_size.x
+    block.size.y = block.size.y != 0 ? block.size.y : outer_size.y
 
     layout.last_cell_size = {}
 
     push_block(block)
+}
+
+begin_block_content :: proc() {
+    scrollbar(6)
+
+    block := get_block_pointer()
+
+    overflow_x := block.overflow_x == .Hidden || block.overflow_x == .Scroll
+    overflow_y := block.overflow_y == .Hidden || block.overflow_y == .Scroll
+
+    if overflow_x || overflow_y {
+        size := get_block_inner_size(block)
+        window_size := platform.get_window_size_f32()
+
+        if !overflow_x {
+            size.x += window_size.x - size.x
+        }
+
+        if !overflow_y {
+            size.y += window_size.y - size.y
+        }
+
+        imd.set_clip_rect(get_block_inner_position(block), size)
+    }
 }
 
 end_block :: proc() {
@@ -155,5 +190,9 @@ end_block :: proc() {
         update_block_state(block_state, block.cursor.total_size, block.grid_index, block.item_count)
     }
 
-    layout.last_cell_size = pop_block().size
+    layout.last_cell_size = block.size
+
+    imd.set_clip_rect({})
+
+    pop_block()
 }

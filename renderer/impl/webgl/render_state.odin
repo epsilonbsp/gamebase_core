@@ -96,7 +96,7 @@ set_clip_rect :: proc(enabled: bool, x: i32 = 0, y: i32 = 0, width: i32 = 0, hei
         gl.GetParameter4i(gl.VIEWPORT, &viewport.x, &viewport.y, &viewport.z, &viewport.w)
 
         gl.Enable(gl.SCISSOR_TEST)
-        gl.Scissor(x, viewport.w - height + y, width, height)
+        gl.Scissor(x, -y - height + viewport.w, width, height)
     } else {
         gl.Disable(gl.SCISSOR_TEST)
     }

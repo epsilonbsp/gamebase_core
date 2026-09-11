@@ -16,6 +16,7 @@ Block_State :: struct {
     content_grid: [2]i32,
     item_count: i32,
     strides: [dynamic]Block_Stride,
+    scroll_offset: [2]f32,
 }
 
 get_block_stride :: proc(block_state: ^Block_State, index: i32) -> Block_Stride {

@@ -133,7 +133,7 @@ base_interface :: Buffer_Interface{
         defer renderer.set_blend_mode(.None)
 
         if command.clip_rect != {} {
-            renderer.set_clip_rect(true, command.clip_rect.x, command.clip_rect.y, command.clip_rect.w, command.clip_rect.h)
+            renderer.set_clip_rect(true, command.clip_rect.x, -command.clip_rect.y, command.clip_rect.w, command.clip_rect.h)
         }
 
         renderer.draw_vertex(base_drawer.vertex_spec, command.buffer_start, length)

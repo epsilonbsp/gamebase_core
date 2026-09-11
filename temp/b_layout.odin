@@ -151,7 +151,7 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
         block := get_block_pointer()
         block_state, block_state_ok := get_block_state_pointer(block.identifier)
 
-        inner_size := block.size
+        inner_size := get_block_inner_size(block)
 
         // Size
         item_margin_offset := get_inset_offset(layout.next_item_margin)
@@ -191,7 +191,7 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
         block := get_block_pointer()
         block_state, block_state_ok := get_block_state_pointer(block.identifier)
 
-        inner_size := block.size
+        inner_size := get_block_inner_size(block)
 
         // Size
         item_margin_offset := get_inset_offset(layout.next_item_margin)
@@ -274,7 +274,7 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
         block := get_block_pointer()
         block_state, block_state_ok := get_block_state_pointer(block.identifier)
 
-        inner_size := block.size
+        inner_size := get_block_inner_size(block)
 
         if block.grid_index.x >= block.column_count {
             wrap_layout()
@@ -332,6 +332,7 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
     }
 
     block := get_block_pointer()
+    block_state, block_state_ok := get_block_state_pointer(block.identifier)
 
     switch block.type {
     case .Flow:
@@ -342,7 +343,11 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
         position, size = handle_grid(item_size)
     }
 
-    position += block.position + get_inset_offset(block.inset)
+    position += get_block_inner_position(block)
+
+    if block_state_ok {
+        position -= block_state.scroll_offset
+    }
 
     block.grid_index.x += 1
     block.item_count += 1

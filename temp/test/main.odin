@@ -9,6 +9,7 @@ import temp "../"
 init :: proc() {
     imd.init()
     temp.init()
+
     fmt.println(size_of(temp.Block))
 }
 
@@ -17,12 +18,17 @@ destroy :: proc() {
     temp.destroy()
 }
 
+is_draggin_scroll: bool
+scroll_offset: f32
+
 step :: proc() {
     for event in platform.get_events() {
         #partial switch event.type {
         case .Window_Quit:
             platform.set_window_is_quit(true)
         }
+
+        temp.process_event(event)
     }
 
     viewport := platform.get_window_size()
@@ -32,19 +38,60 @@ step :: proc() {
 
     temp.begin()
 
-    root_block := temp.get_root_block_pointer()
-    root_block.type = .Flex
-    root_block.mode = .Same_Stride
-    root_block.direction = .Vertical
-    root_block.align_content_x = .Center
-    root_block.align_items_x = .Center
-    root_block.align_content_y = .Center
+    temp.item_position({100, -100})
+    temp.item_size([2]f32{200, 200})
+    temp.begin_block(
+        padding = temp.make_inset(all = 4),
+        border = temp.make_inset(all = 2),
+        cell_gap = 4,
+        direction = .Horizontal,
+        identifier = "Test",
+        overflow_x = .Scroll,
+        overflow_y = .Scroll,
+    )
 
-    temp.text("Hello, World!")
-    temp.text("Hello, Worl dassad asd !")
-    temp.text("Hello, World!")
-    temp.text("Hello, Worlasdsad d!")
-    temp.text("Hello, World!")
+    block := temp.get_block_pointer()
+    imd.draw_2d_rect_tl(block.position, block.size, 0xccccccff)
+
+    temp.begin_block_content()
+
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.next_stride()
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.next_stride()
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.next_stride()
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.next_stride()
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.next_stride()
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+
+    temp.end_block()
 
     temp.end()
 }

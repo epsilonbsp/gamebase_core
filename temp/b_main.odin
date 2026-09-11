@@ -5,6 +5,7 @@ import platform "../platform"
 import renderer "../renderer"
 
 init :: proc() {
+    init_io()
     init_style()
     init_font_family()
 }
@@ -15,6 +16,8 @@ destroy :: proc() {
 
 begin :: proc() {
     window_size := platform.get_window_size_f32()
+
+    process_inputs()
 
     begin_root_block(window_size)
 
