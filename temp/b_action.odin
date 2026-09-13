@@ -14,6 +14,18 @@ Action_Color :: struct {
     active: u32,
 }
 
+make_action :: proc(is_hovered: bool, is_active: bool) -> Action {
+    if is_active {
+        return .Active
+    }
+
+    if is_hovered {
+        return .Hover
+    }
+
+    return .Base
+}
+
 get_action :: proc(is_hovered: bool) -> Action {
     is_active := is_hovered && platform.is_button_held(._1)
 

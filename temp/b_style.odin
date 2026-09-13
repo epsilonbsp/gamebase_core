@@ -3,6 +3,20 @@ package temp
 import imd "../imd"
 
 Style :: struct {
+    scrollbar_size: f32,
+    scrollbar_padding: f32,
+    scrollbar_color: u32,
+    track_color: u32,
+    thumb_color: Action_Color,
+
+    window_padding: Inset,
+    window_border: Inset,
+    window_border_color: Action_Color,
+    window_head_color: Action_Color,
+    window_body_color: u32,
+    window_title_text: Typography,
+    window_title_color: u32,
+
     text: Typography,
     text_color: u32,
 
@@ -39,6 +53,36 @@ style_vars: [dynamic]Style_Var
 
 get_default_style :: proc() -> Style {
     return {
+        scrollbar_size = 10,
+        scrollbar_padding = 1,
+        scrollbar_color = 0x1e1e1eff,
+        track_color = 0x1e1e1eff,
+        thumb_color = {
+            base = 0x6f3a3aff,
+            hover = 0xa85050ff,
+            active = 0xd07070ff,
+        },
+
+        window_padding = make_inset(all = 4),
+        window_border = make_inset(all = 1),
+        window_border_color = {
+            base = 0xffffffff,
+            hover = 0x111111ff,
+            active = 0x661111ff,
+        },
+        window_head_color = {
+            base = 0x6e2d2dff,
+            hover = 0x6e2d2dff,
+            active = 0xa03535ff,
+        },
+        window_body_color = 0x1e1e1eff,
+        window_title_text = {
+            font_size = 12,
+            line_height = 18,
+            font_weight = .Regular,
+        },
+        window_title_color = 0xffffffff,
+
         text = {
             font_size = 12,
             line_height = 18,

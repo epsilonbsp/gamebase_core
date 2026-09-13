@@ -27,6 +27,7 @@ io: struct {
     drag_start: [2]f32,
     drag_end: [2]f32,
     drag_delta: [2]f32,
+    wheel_delta: [2]f32,
 }
 
 init_io :: proc() {
@@ -43,6 +44,10 @@ process_event :: proc(event: platform.Event) {
         data := event.data.(platform.Event_Mouse)
 
         io.buttons_released[data.button] = true
+    case .Mouse_Wheel:
+        data := event.data.(platform.Event_Mouse)
+
+        io.wheel_delta = data.mouse_wheel
     case .Key_Down:
         data := event.data.(platform.Event_Key)
 
@@ -96,6 +101,8 @@ clear_inputs :: proc() {
     io.keys_pressed = {}
     io.keys_released = {}
     io.text_length = 0
+
+    io.wheel_delta = {}
 
     io.was_drag_started_zero = false
     io.was_drag_started_default = false

@@ -158,8 +158,6 @@ begin_block :: proc(
 }
 
 begin_block_content :: proc() {
-    scrollbar(6)
-
     block := get_block_pointer()
 
     overflow_x := block.overflow_x == .Hidden || block.overflow_x == .Scroll
