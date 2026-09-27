@@ -38,12 +38,14 @@ step :: proc() {
 
     temp.begin()
 
+    mouse := platform.get_mouse_position()
+
     temp.item_position({100, -100})
     temp.item_size([2]f32{200, 200})
     temp.begin_window("Window")
     temp.rect({40, 40}, 0xff0000ff)
     temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({mouse.x, 40}, 0xff0000ff)
     temp.rect({40, 40}, 0xff0000ff)
     temp.rect({40, 40}, 0xff0000ff)
     temp.next_stride()

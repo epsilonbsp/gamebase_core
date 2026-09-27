@@ -7,9 +7,56 @@ Scrollbar_Axis :: enum u8 {
     Y,
 }
 
+Scrollbar_Placement :: enum u8 {
+    Start,
+    End,
+}
+
 scrollbar_state: struct {
     is_active: [2]bool,
     offset: [2]f32,
+}
+
+get_scrollbar_position :: proc($axis: Scrollbar_Axis, $placement: Scrollbar_Placement, size: f32, box_size: [2]f32, box_position: [2]f32) -> (position: [2]f32) {
+    when axis == .X && placement == .End {
+        position.y = -box_size.y + size
+    } else when axis == .Y && placement == .End {
+        position.x = box_size.x - size
+    }
+
+    position += box_position
+
+    return
+}
+
+get_scrollbar_size :: proc($axis: Scrollbar_Axis, size: f32, box_size: [2]f32) -> [2]f32 {
+    when axis == .X {
+        return {box_size.x, size}
+    } else when axis == .Y {
+        return {size, box_size.y}
+    }
+}
+
+scrollbar_axis :: proc($axis: Scrollbar_Axis, $placement: Scrollbar_Placement) {
+    block := get_block_pointer()
+    block_state, block_state_ok := get_block_state_pointer(block.identifier)
+
+    if !block_state_ok {
+        return
+    }
+
+    inner_size := get_block_inner_size(block)
+    content_size := block_state.content_size
+
+    is_overflow_x := block.overflow_x == .Scroll && content_size.x > inner_size.x
+    is_overflow_y := block.overflow_y == .Scroll && content_size.y > inner_size.y
+
+    padding_position := get_block_padding_position(block)
+    padding_size := get_block_padding_size(block)
+    scrollbar_position := get_scrollbar_position(axis, placement, style.scrollbar_size, padding_size, padding_position)
+    scrollbar_size := get_scrollbar_size(axis, style.scrollbar_size, padding_size)
+
+    imd.draw_2d_rect_tl(scrollbar_position, scrollbar_size, 0x00ff00ff)
 }
 
 scrollbar :: proc() {

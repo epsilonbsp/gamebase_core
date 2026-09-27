@@ -99,6 +99,14 @@ get_block_inset :: proc(block: ^Block) -> Inset {
     return sum_insets(block.padding, block.border)
 }
 
+get_block_padding_position :: proc(block: ^Block) -> [2]f32 {
+    return block.position + get_inset_offset(block.border)
+}
+
+get_block_padding_size :: proc(block: ^Block) -> [2]f32 {
+    return block.size - get_inset_size(block.border)
+}
+
 get_block_inner_position :: proc(block: ^Block) -> [2]f32 {
     return block.position + get_inset_offset(get_block_inset(block))
 }

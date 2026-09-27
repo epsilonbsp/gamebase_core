@@ -10,6 +10,7 @@ begin_window :: proc(title: string) {
         overflow_x = .Scroll,
         overflow_y = .Scroll,
         identifier = title,
+        is_auto_wrap = true
     )
 
     block := get_block_pointer()
