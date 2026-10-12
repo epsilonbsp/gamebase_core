@@ -1,14 +1,17 @@
 package imgui_test
 
+import imd "../../imd"
 import imgui "../"
 import platform "../../platform"
 import renderer "../../renderer"
 
 init :: proc() {
+    imd.init()
     imgui.init()
 }
 
 destroy :: proc() {
+    imd.destroy()
     imgui.destroy()
 }
 
