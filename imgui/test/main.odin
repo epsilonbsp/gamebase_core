@@ -1,18 +1,37 @@
-package imgui_test
+package temp_test
 
+import "core:fmt"
 import imd "../../imd"
-import imgui "../"
 import platform "../../platform"
 import renderer "../../renderer"
+import temp "../"
 
 init :: proc() {
     imd.init()
-    imgui.init()
+    temp.init()
+
+    fmt.println(size_of(temp.Block))
 }
 
 destroy :: proc() {
     imd.destroy()
-    imgui.destroy()
+    temp.destroy()
+}
+
+is_draggin_scroll: bool
+scroll_offset: f32
+
+widgets: struct {
+    is_checked: bool,
+    option: i32,
+    drag_i: i32,
+    drag_f3: [3]f32,
+    slider_i: i32,
+    slider_f2: [2]f32,
+    input_i: i32,
+    input_f2: [2]f32,
+    text_buffer: [64]u8,
+    text_length: int,
 }
 
 step :: proc() {
@@ -22,7 +41,7 @@ step :: proc() {
             platform.set_window_is_quit(true)
         }
 
-        imgui.process_event(event)
+        temp.process_event(event)
     }
 
     viewport := platform.get_window_size()
@@ -30,7 +49,81 @@ step :: proc() {
     renderer.set_viewport(0, 0, viewport.x, viewport.y)
     renderer.clear(color = [4]f32{0.5, 0.5, 0.5, 1}, depth = 1)
 
-    imgui.begin_frame()
-    imgui.text("Hello, World!")
-    imgui.end_frame()
+    temp.begin()
+
+    mouse := platform.get_mouse_position()
+
+    temp.item_position({100, -100})
+    temp.item_size([2]f32{200, 200})
+    temp.begin_window("Window")
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({500, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.next_stride()
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.next_stride()
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.next_stride()
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.next_stride()
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.next_stride()
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.rect({40, 40}, 0xff0000ff)
+    temp.end_window()
+
+    temp.item_position({340, -100})
+    temp.item_size([2]f32{320, 360})
+    temp.begin_window("Widgets")
+
+    if temp.accordion("Basic") {
+        if temp.button("Button") {
+            fmt.println("clicked")
+        }
+
+        temp.checkbox("Checkbox", &widgets.is_checked)
+        temp.radio("A##radio", &widgets.option, 0)
+        temp.radio("B##radio", &widgets.option, 1)
+    }
+
+    if temp.accordion("Fields") {
+        temp.drag_int("Drag int", &widgets.drag_i)
+        temp.drag_float3("Drag float3", &widgets.drag_f3)
+        temp.slider_int("Slider int", &widgets.slider_i, 0, 10)
+        temp.slider_float2("Slider float2", &widgets.slider_f2, -1, 1)
+        temp.input_int("Input int", &widgets.input_i)
+        temp.input_float2("Input float2", &widgets.input_f2)
+        temp.input_text("Input text", widgets.text_buffer[:], &widgets.text_length)
+    }
+
+    if temp.begin_tree("Tree") {
+        temp.text("Leaf")
+
+        if temp.begin_tree("Nested", false) {
+            temp.text("Nested leaf")
+            temp.end_tree()
+        }
+
+        temp.end_tree()
+    }
+
+    temp.end_window()
+
+    temp.end()
 }

@@ -1,44 +1,69 @@
-package imgui
+package temp
 
 import imd "../imd"
 
-accordions: map[string]bool
+// Full width header with a chevron that toggles open state of id
+collapsible :: proc(
+    id: u32,
+    label: string,
+    padding: Inset,
+    color: Action_Color,
+    icon_scale: f32,
+    text: Typography,
+    text_color: u32,
+    is_default_open: bool,
+) -> bool {
+    advance_layout()
 
-accordion :: proc(title: string) -> bool {
-    advance_cursor()
+    // Text
+    text_info := get_text_info(label, text)
+    text_size := text_info.size
 
-    box := get_box()
-    cursor := get_cursor()
+    // Icon
+    icon_size := text_size.y * icon_scale
+    icon_position: [2]f32
 
-    font := get_font(style.accordion_text.font_weight)
-    text_info := imd.get_text_info(title, font, style.accordion_text.font_size, style.accordion_text.line_height)
+    // Layout
+    content_size := [2]f32{icon_size * 2 + text_size.x, text_size.y}
+    outer_size := get_box_outer_size(content_size, padding)
+    outer_size.x = max(outer_size.x, get_block_inner_size(get_block_pointer()).x)
 
-    box_size := [2]f32{get_box_remaining_width(box^), text_info.size.y + style.accordion_padding.bottom + style.accordion_padding.top}
-    icon_size := text_info.size.y * 0.5
-    icon_center := cursor + {style.accordion_padding.left + icon_size / 2, -box_size.y / 2}
-    text_position := icon_center + {icon_size, 0}
+    position, size := position_layout(outer_size)
+    inner_position := get_box_inner_position(position, padding)
+    inner_size := get_box_inner_size(size, padding)
 
-    action_state := get_rect_action_state(cursor, box_size)
+    text_position := [2]f32{icon_size * 2, 0}
 
-    if title not_in accordions {
-        accordions[title] = true
+    align_y(&icon_position, .Center, inner_size.y, icon_size)
+    align_y(&text_position, .Center, inner_size.y, text_size.y)
+
+    // State
+    interaction := interact(id, position, size)
+    is_open := get_open_state(id, is_default_open)
+
+    if interaction.was_clicked {
+        is_open = !is_open
+
+        set_open_state(id, is_open)
     }
 
-    open := accordions[title]
+    // Draw
+    imd.draw_2d_rect_tl(position, size, get_action_color(interaction.action, color))
+    draw_chevron(inner_position + get_box_center(icon_position, icon_size), icon_size, is_open ? .Down : .Right, text_color)
+    draw_text(inner_position + text_position, label, text, text_color, text_info)
 
-    if action_state != .None && was_button_released(._1) {
-        open = !open
-        accordions[title] = open
-    }
+    return is_open
+}
 
-    box_color := get_action_color(action_state, style.accordion_box_color)
-    text_color := get_action_color(action_state, style.accordion_text_color)
-
-    imd.draw_2d_rect_tl(cursor, box_size, box_color)
-    draw_chevron(icon_center, icon_size, open ? .Down : .Right, text_color)
-    imd.draw_2d_text_ml(text_position, title, font, style.accordion_text.font_size, style.accordion_text.line_height, text_color, text_info)
-
-    set_prev_size(box_size)
-
-    return open
+accordion :: proc(label: string, is_default_open: bool = true) -> bool {
+    return collapsible(
+        get_id(label),
+        get_label_text(label),
+        style.accordion_padding,
+        style.accordion_color,
+        style.accordion_icon_scale,
+        style.accordion_text,
+        style.accordion_text_color,
+        is_default_open,
+    )
 }

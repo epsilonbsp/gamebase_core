@@ -1,13 +1,13 @@
-package imgui
+package temp
 
 import imd "../imd"
 
 rect :: proc(size: [2]f32, color: u32) {
-    advance_cursor()
+    advance_layout()
 
-    cursor := get_cursor()
+    // Layout
+    position, size := position_layout(size)
 
-    imd.draw_2d_rect_tl(cursor, size, color)
-
-    set_prev_size(size)
+    // Draw
+    imd.draw_2d_rect_tl(position, size, color)
 }

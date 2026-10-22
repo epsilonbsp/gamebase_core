@@ -1,17 +1,18 @@
-package imgui
+package temp
 
-import platform "../platform"
-
-Action_State :: enum {
-    None,
+Action :: enum {
+    Base,
     Hover,
     Active,
 }
 
-get_rect_action_state :: proc(position: [2]f32, size: [2]f32) -> Action_State {
-    is_hovered := is_rect_mouse_over(position, size)
-    is_active := is_hovered && platform.is_button_held(._1)
+Action_Color :: struct {
+    base: u32,
+    hover: u32,
+    active: u32,
+}
 
+make_action :: proc(is_hovered: bool, is_active: bool) -> Action {
     if is_active {
         return .Active
     }
@@ -20,18 +21,26 @@ get_rect_action_state :: proc(position: [2]f32, size: [2]f32) -> Action_State {
         return .Hover
     }
 
-    return .None
+    return .Base
 }
 
-get_rect_drag_action_state :: proc(position: [2]f32, size: [2]f32, id: rawptr) -> Action_State {
-    hovered := is_rect_mouse_over(position, size)
-    active := is_dragging(id)
-
-    if active {
-        return .Active
-    } else if hovered {
-        return .Hover
+make_action_color :: proc(default: u32) -> Action_Color {
+    return {
+        base = default,
+        hover = default,
+        active = default,
     }
+}
 
-    return .None
+get_action_color :: proc(action: Action, action_color: Action_Color) -> u32 {
+    switch action {
+    case .Base:
+        return action_color.base
+    case .Hover:
+        return action_color.hover
+    case .Active:
+        return action_color.active
+    case:
+        return action_color.base
+    }
 }

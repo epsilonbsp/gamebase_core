@@ -1,107 +1,124 @@
-package imgui
+package temp
 
 import imd "../imd"
 
-draw_checkbox :: proc(
-    center: [2]f32, size: f32, border: f32, check_size: f32,
-    box_color: Action_Color, border_color: Action_Color, check_color: Action_Color,
-    action_state: Action_State, value: bool,
-    is_round: bool = false,
-) {
-    box_color := get_action_color(action_state, box_color)
-    border_color := get_action_color(action_state, border_color)
-    check_color := get_action_color(action_state, check_color)
-
-    if !is_round {
-        imd.draw_2d_rect(center, size, border_color)
-        imd.draw_2d_rect(center, get_rect_padding_space(size, make_inset(all = border)), box_color)
-
-        if value {
-            imd.draw_2d_rect(center, check_size, check_color)
-        }
-    } else {
-        box_radius := size / 2
-        check_radius := check_size / 2
-
-        imd.draw_2d_circle(center, box_radius, border_color)
-        imd.draw_2d_circle(center, box_radius - border, box_color)
-
-        if value {
-            imd.draw_2d_circle(center, check_radius, check_color)
-        }
-    }
-}
-
 checkbox :: proc(label: string, value: ^bool) -> bool {
-    advance_cursor()
+    advance_layout()
 
-    cursor := get_cursor()
+    id := get_id(label)
+    label_text := get_label_text(label)
 
-    font := get_font(style.label_text.font_weight)
-    text_info := imd.get_text_info(label, font, style.label_text.font_size, style.label_text.line_height)
+    cursor: Cursor
 
-    checkbox_size := [2]f32{style.checkbox_size + style.label_gap + text_info.size.x, max(style.checkbox_size, text_info.size.y)}
-    checkbox_box_position := cursor + {style.checkbox_size / 2, -checkbox_size.y / 2}
+    // Checkbox
+    checkbox_position := cursor.position
+    checkbox_size := style.checkbox_size
 
-    action_state := get_rect_action_state(cursor, checkbox_size)
+    advance_cursor(&cursor, .Horizontal, checkbox_size, style.checkbox_gap)
 
-    draw_checkbox(
-        checkbox_box_position, style.checkbox_size, style.checkbox_border, style.checkbox_check_size,
-        style.checkbox_box_color, style.checkbox_border_color, style.checkbox_check_color,
-        action_state, value^
-    )
+    text_info := get_text_info(label_text, style.checkbox_text)
+    text_position := cursor.position
+    text_size := text_info.size
 
-    if len(label) > 0 {
-        label_position := cursor + {style.checkbox_size + style.label_gap, -checkbox_size.y / 2}
+    // Text
+    advance_cursor(&cursor, .Horizontal, text_size)
 
-        imd.draw_2d_text_ml(label_position, label, font, style.label_text.font_size, style.label_text.line_height, style.label_color, text_info)
-    }
+    // Layout
+    content_size := cursor.total_size
+    position, size := position_layout(content_size)
 
-    set_prev_size(checkbox_size)
+    align_y(&checkbox_position, .Center, size.y, checkbox_size)
+    align_y(&text_position, .Center, size.y, text_size.y)
 
-    changed := action_state != .None && was_button_released(._1)
+    // State
+    interaction := interact(id, position, size)
+    action := interaction.action
 
-    if changed {
+    if interaction.was_clicked {
         value^ = !value^
     }
 
-    return changed
-}
-
-radio :: proc(label: string, value: ^int, option: int) -> bool {
-    advance_cursor()
-
-    cursor := get_cursor()
-
-    font := get_font(style.label_text.font_weight)
-    text_info := imd.get_text_info(label, font, style.label_text.font_size, style.label_text.line_height)
-
-    radio_size := [2]f32{style.checkbox_size + style.label_gap + text_info.size.x, max(style.checkbox_size, text_info.size.y)}
-    radio_box_position := cursor + {style.checkbox_size / 2, -radio_size.y / 2}
-
-    action_state := get_rect_action_state(cursor, radio_size)
-    selected := value^ == option
-
-    draw_checkbox(
-        radio_box_position, style.checkbox_size, style.checkbox_border, style.checkbox_check_size,
-        style.checkbox_box_color, style.checkbox_border_color, style.checkbox_check_color,
-        action_state, selected,
-        true
+    // Draw
+    draw_border_box(
+        position + checkbox_position,
+        checkbox_size,
+        get_action_color(action, style.checkbox_color),
+        make_inset(all = style.checkbox_border),
+        get_action_color(action, style.checkbox_border_color),
     )
 
-    if len(label) > 0 {
-        label_position := cursor + {style.checkbox_size + style.label_gap, -radio_size.y / 2}
-
-        imd.draw_2d_text_ml(label_position, label, font, style.label_text.font_size, style.label_text.line_height, style.label_color, text_info)
+    if value^ {
+        imd.draw_2d_rect(position + get_box_center(checkbox_position, checkbox_size), style.checkbox_check_size, get_action_color(action, style.checkbox_check_color))
     }
 
-    set_prev_size(radio_size)
+    draw_text(
+        position + text_position,
+        label_text,
+        style.checkbox_text,
+        style.checkbox_text_color,
+        text_info,
+    )
 
-    changed := !selected && action_state != .None && was_button_released(._1)
+    return value^
+}
 
-    if changed {
+radio :: proc(label: string, value: ^i32, option: i32) -> bool {
+    advance_layout()
+
+    id := get_id(label)
+    label_text := get_label_text(label)
+
+    cursor: Cursor
+
+    // Checkbox
+    checkbox_position := cursor.position
+    checkbox_size := style.checkbox_size
+
+    advance_cursor(&cursor, .Horizontal, checkbox_size, style.checkbox_gap)
+
+    text_info := get_text_info(label_text, style.checkbox_text)
+    text_position := cursor.position
+    text_size := text_info.size
+
+    // Text
+    advance_cursor(&cursor, .Horizontal, text_size)
+
+    // Layout
+    content_size := cursor.total_size
+    position, size := position_layout(content_size)
+
+    align_y(&checkbox_position, .Center, size.y, checkbox_size)
+    align_y(&text_position, .Center, size.y, text_size.y)
+
+    // State
+    interaction := interact(id, position, size)
+    action := interaction.action
+
+    if interaction.was_clicked {
         value^ = option
     }
 
-    return changed
+    // Draw
+    draw_border_box_round(
+        position + checkbox_position,
+        checkbox_size,
+        get_action_color(action, style.checkbox_color),
+        make_inset(all = style.checkbox_border),
+        get_action_color(action, style.checkbox_border_color),
+        checkbox_size / 2,
+    )
+
+    if value^ == option {
+        imd.draw_2d_circle(position + get_box_center(checkbox_position, checkbox_size), style.checkbox_check_size / 2, get_action_color(action, style.checkbox_check_color))
+    }
+
+    draw_text(
+        position + text_position,
+        label_text,
+        style.checkbox_text,
+        style.checkbox_text_color,
+        text_info,
+    )
+
+    return value^ == option
 }

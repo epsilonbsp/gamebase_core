@@ -1,57 +1,38 @@
-package imgui
+package temp
 
 import imd "../imd"
 
-Window :: struct {
-    origin: [2]f32,
-    size: [2]f32,
-}
-
-windows: map[string]Window
-
-get_window :: proc(title: string, is_create_empty: bool = false) -> (window: ^Window, ok: bool) {
-    window, ok = &windows[title]
-
-    if !ok && is_create_empty {
-        windows[title] = {}
-    }
-
-    window, _ = &windows[title]
-
-    return
-}
-
-begin_window :: proc(title: string, size: [2]f32) {
-    advance_cursor()
-
-    window, ok := get_window(title, true)
-
-    if !ok {
-        window.origin = get_cursor()
-        window.size = size
-    }
-
-    box := push_box(make_box(
-        id = title,
-        origin = window.origin,
-        size = window.size,
+begin_window :: proc(title: string) {
+    begin_block(
         padding = style.window_padding,
         border = style.window_border,
-        item_gap = style.window_gap,
-    ))
+        cell_gap = 2,
+        overflow_x = .Scroll,
+        overflow_y = .Scroll,
+        identifier = title,
+        is_auto_wrap = true
+    )
 
-    draw_box(window.origin, window.size, make_action_color(style.window_box_color), .Border, style.window_padding, style.window_border, make_action_color(style.window_border_color))
+    block := get_block_pointer()
 
-    imd.set_clip_rect(get_box_content_origin(box), get_box_content_space(box))
+    // Body takes hover so items of windows behind it do not react
+    interact(block.id, block.position, block.size)
+
+    draw_border_box(block.position, block.size, style.window_body_color, style.window_border, style.window_border_color.base)
+
+    text_info := get_text_info(get_label_text(title), style.window_title_text)
+
+    block.border.top += text_info.size.y
+
+    imd.draw_2d_rect_tl(block.position + get_inset_offset(style.window_border), {block.size.x - style.window_border.left - style.window_border.right, text_info.size.y}, style.window_head_color.base)
+
+    draw_text(block.position + get_inset_offset(style.window_border) + {4, 0}, get_label_text(title), style.window_title_text, style.window_title_color, text_info)
+
+    scrollbar()
+
+    begin_block_content()
 }
 
 end_window :: proc() {
-    box := pop_box()
-    window, ok := get_window(box.id)
-
-    if ok {
-        window.size = box.size
-    }
-
-    imd.set_clip_rect({})
+    end_block()
 }

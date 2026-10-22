@@ -1,115 +1,77 @@
-package imgui
+package temp
 
-import "core:fmt"
 import "core:math"
 
-import platform "../platform"
-import imd "../imd"
+drag_element :: proc($T: typeid, id: u32, position: [2]f32, size: [2]f32, value: ^T, speed: f32, vmin: T, vmax: T, format: string) -> (is_changed: bool) where T == i32 || T == f32 {
+    // State
+    interaction := interact(id, position, size)
 
-drag_element :: proc($T: typeid, position: [2]f32, size: [2]f32, id: rawptr, value: T, speed: f64, vmin: T, vmax: T, format: string) -> T where T == i32 || T == f32 {
-    action_state := get_rect_drag_action_state(position, size, id)
-
-    if action_state == .Hover && was_button_pressed(._1) {
-        begin_drag(T, id, value)
+    if interaction.was_pressed {
+        state.active_value = f64(value^)
     }
 
-    result := value
+    if interaction.is_active {
+        result := state.active_value + f64(get_drag_delta(.Zero).x) * f64(speed)
 
-    if action_state == .Active {
-        if platform.is_button_held(._1) {
-            when T == i32 {
-                delta := i64(math.round(f64(get_mouse_position().x - drag_state.start_mouse.x) * speed))
-                raw := drag_state.start_value_i + delta
-
-                if vmax > vmin {
-                    raw = clamp(raw, i64(vmin), i64(vmax))
-                }
-
-                result = T(raw)
-            } else {
-                raw := drag_state.start_value_f + f64(get_mouse_position().x - drag_state.start_mouse.x) * speed
-
-                if vmax > vmin {
-                    raw = clamp(raw, f64(vmin), f64(vmax))
-                }
-
-                result = T(raw)
-            }
-        } else {
-            end_drag()
+        if vmax > vmin {
+            result = clamp(result, f64(vmin), f64(vmax))
         }
+
+        when T == i32 {
+            result = math.round(result)
+        }
+
+        is_changed = T(result) != value^
+        value^ = T(result)
     }
 
-    box_color := get_action_color(action_state, style.field_box_color)
-    border_color := get_action_color(action_state, style.field_border_color)
-    text_color := get_action_color(action_state, style.field_text_color)
+    // Draw
+    draw_field_box(position, size, interaction.action)
+    draw_field_value(position, size, value^, format)
 
-    font := get_font(style.field_text.font_weight)
-    text_buffer: [32]byte
-    text := fmt.bprintf(text_buffer[:], format, result)
-
-    text_info := imd.get_text_info(text, font, style.field_text.font_size, style.field_text.line_height)
-    text_position := get_rect_box_center(position, size)
-
-    imd.draw_2d_rect_tl(position, size, border_color)
-    imd.draw_2d_rect_tl(get_rect_padding_position(position, style.field_border), get_rect_padding_space(size, style.field_border), box_color)
-    imd.draw_2d_text(text_position, text, font, style.field_text.font_size, style.field_text.line_height, text_color, text_info)
-
-    return result
+    return
 }
 
-drag_n :: proc($T: typeid, $N: int, label: string, value: ^[N]T, speed: f32, vmin: T, vmax: T, format: string) where T == i32 || T == f32 {
-    advance_cursor()
-
-    box := get_box()
-    cursor := get_cursor()
-
-    font := get_font(style.label_text.font_weight)
-    text_info := imd.get_text_info(label, font, style.label_text.font_size, style.label_text.line_height)
-
-    row_size, input_position, input_size, label_position := field_setup(cursor, get_box_remaining_width(box^), text_info.size, N)
+drag_n :: proc($T: typeid, $N: int, label: string, value: ^[N]T, speed: f32, vmin: T, vmax: T, format: string) -> (is_changed: bool) where T == i32 || T == f32 {
+    field := begin_field(label, N)
 
     for i in 0 ..< N {
-        position := input_position + {(input_size.x + style.field_gap.x) * f32(i), 0}
-
-        value[i] = drag_element(T, position, input_size, rawptr(&value[i]), value[i], f64(speed), vmin, vmax, format)
+        is_changed |= drag_element(T, get_id(i), get_field_element_position(field, i), field.element_size, &value[i], speed, vmin, vmax, format)
     }
 
-    if len(label) > 0 {
-        imd.draw_2d_text_tl(label_position, label, font, style.label_text.font_size, style.label_text.line_height, style.label_color, text_info)
-    }
+    end_field(field)
 
-    set_prev_size(row_size)
+    return
 }
 
-drag_int :: proc(label: string, value: ^i32, speed: f32 = 1, vmin: i32 = 0, vmax: i32 = 0, format: string = "%d") {
-    drag_n(i32, 1, label, transmute(^[1]i32)value, speed, vmin, vmax, format)
+drag_int :: proc(label: string, value: ^i32, speed: f32 = 1, vmin: i32 = 0, vmax: i32 = 0, format: string = "%d") -> bool {
+    return drag_n(i32, 1, label, (^[1]i32)(value), speed, vmin, vmax, format)
 }
 
-drag_int2 :: proc(label: string, value: ^[2]i32, speed: f32 = 1, vmin: i32 = 0, vmax: i32 = 0, format: string = "%d") {
-    drag_n(i32, 2, label, value, speed, vmin, vmax, format)
+drag_int2 :: proc(label: string, value: ^[2]i32, speed: f32 = 1, vmin: i32 = 0, vmax: i32 = 0, format: string = "%d") -> bool {
+    return drag_n(i32, 2, label, value, speed, vmin, vmax, format)
 }
 
-drag_int3 :: proc(label: string, value: ^[3]i32, speed: f32 = 1, vmin: i32 = 0, vmax: i32 = 0, format: string = "%d") {
-    drag_n(i32, 3, label, value, speed, vmin, vmax, format)
+drag_int3 :: proc(label: string, value: ^[3]i32, speed: f32 = 1, vmin: i32 = 0, vmax: i32 = 0, format: string = "%d") -> bool {
+    return drag_n(i32, 3, label, value, speed, vmin, vmax, format)
 }
 
-drag_int4 :: proc(label: string, value: ^[4]i32, speed: f32 = 1, vmin: i32 = 0, vmax: i32 = 0, format: string = "%d") {
-    drag_n(i32, 4, label, value, speed, vmin, vmax, format)
+drag_int4 :: proc(label: string, value: ^[4]i32, speed: f32 = 1, vmin: i32 = 0, vmax: i32 = 0, format: string = "%d") -> bool {
+    return drag_n(i32, 4, label, value, speed, vmin, vmax, format)
 }
 
-drag_float :: proc(label: string, value: ^f32, speed: f32 = 0.01, vmin: f32 = 0, vmax: f32 = 0, format: string = "%.3f") {
-    drag_n(f32, 1, label, transmute(^[1]f32)value, speed, vmin, vmax, format)
+drag_float :: proc(label: string, value: ^f32, speed: f32 = 0.01, vmin: f32 = 0, vmax: f32 = 0, format: string = "%.3f") -> bool {
+    return drag_n(f32, 1, label, (^[1]f32)(value), speed, vmin, vmax, format)
 }
 
-drag_float2 :: proc(label: string, value: ^[2]f32, speed: f32 = 0.01, vmin: f32 = 0, vmax: f32 = 0, format: string = "%.3f") {
-    drag_n(f32, 2, label, value, speed, vmin, vmax, format)
+drag_float2 :: proc(label: string, value: ^[2]f32, speed: f32 = 0.01, vmin: f32 = 0, vmax: f32 = 0, format: string = "%.3f") -> bool {
+    return drag_n(f32, 2, label, value, speed, vmin, vmax, format)
 }
 
-drag_float3 :: proc(label: string, value: ^[3]f32, speed: f32 = 0.01, vmin: f32 = 0, vmax: f32 = 0, format: string = "%.3f") {
-    drag_n(f32, 3, label, value, speed, vmin, vmax, format)
+drag_float3 :: proc(label: string, value: ^[3]f32, speed: f32 = 0.01, vmin: f32 = 0, vmax: f32 = 0, format: string = "%.3f") -> bool {
+    return drag_n(f32, 3, label, value, speed, vmin, vmax, format)
 }
 
-drag_float4 :: proc(label: string, value: ^[4]f32, speed: f32 = 0.01, vmin: f32 = 0, vmax: f32 = 0, format: string = "%.3f") {
-    drag_n(f32, 4, label, value, speed, vmin, vmax, format)
+drag_float4 :: proc(label: string, value: ^[4]f32, speed: f32 = 0.01, vmin: f32 = 0, vmax: f32 = 0, format: string = "%.3f") -> bool {
+    return drag_n(f32, 4, label, value, speed, vmin, vmax, format)
 }

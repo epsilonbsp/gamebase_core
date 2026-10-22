@@ -1,19 +1,34 @@
-package imgui
+package temp
 
 import imd "../imd"
 
 button :: proc(label: string) -> bool {
-    advance_cursor()
+    advance_layout()
 
-    cursor := get_cursor()
+    id := get_id(label)
+    label_text := get_label_text(label)
 
-    text_info := get_text_info(label, style.button_text)
+    // Text
+    text_info := get_text_info(label_text, style.button_text)
+    text_position: [2]f32
+    text_size := text_info.size
 
-    size, action_state := draw_box(cursor, text_info.size, style.button_box_color, .Content, style.button_padding, {}, {})
+    // Layout
+    content_size := text_size
+    inset := style.button_padding
+    position, size := position_layout(get_box_outer_size(content_size, inset))
+    inner_position := get_box_inner_position(position, inset)
+    inner_size := get_box_inner_size(size, inset)
 
-    draw_text(get_rect_content_position(cursor, style.button_padding), label, style.button_text, get_action_color(action_state, style.button_text_color), text_info)
+    align_x(&text_position, .Center, inner_size.x, content_size.x)
+    align_y(&text_position, .Center, inner_size.y, content_size.y)
 
-    set_prev_size(size)
+    // State
+    interaction := interact(id, position, size)
 
-    return action_state != .None && was_button_released(._1)
+    // Draw
+    imd.draw_2d_rect_tl(position, size, get_action_color(interaction.action, style.button_color))
+    draw_text(inner_position + text_position, label_text, style.button_text, style.button_text_color, text_info)
+
+    return interaction.was_clicked
 }

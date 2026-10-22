@@ -1,66 +1,70 @@
-package imgui
+package temp
 
 import imd "../imd"
 
-Text_Style :: struct {
-    font_size: f32,
-    line_height: f32,
-    font_weight: imd.Font_Weight,
-}
-
-Action_Color :: struct {
-    none: u32,
-    hover: u32,
-    active: u32,
-}
-
 Style :: struct {
-    window_border: Inset,
-    window_padding: Inset,
-    window_gap: [2]f32,
-    window_box_color: u32,
-    window_border_color: u32,
+    scrollbar_size: f32,
+    scrollbar_padding: f32,
+    scrollbar_color: u32,
+    track_color: u32,
+    thumb_color: Action_Color,
 
-    text: Text_Style,
+    window_padding: Inset,
+    window_border: Inset,
+    window_border_color: Action_Color,
+    window_head_color: Action_Color,
+    window_body_color: u32,
+    window_title_text: Typography,
+    window_title_color: u32,
+
+    text: Typography,
     text_color: u32,
 
     button_padding: Inset,
-    button_text: Text_Style,
-    button_box_color: Action_Color,
-    button_text_color: Action_Color,
-
-    label_gap: f32,
-    label_text: Text_Style,
-    label_color: u32,
-
-    field_border: Inset,
-    field_padding: Inset,
-    field_gap: [2]f32,
-    field_text: Text_Style,
-    field_box_color: Action_Color,
-    field_border_color: Action_Color,
-    field_text_color: Action_Color,
-
-    slider_color: Action_Color,
+    button_color: Action_Color,
+    button_text: Typography,
+    button_text_color: u32,
 
     checkbox_size: f32,
+    checkbox_color: Action_Color,
     checkbox_border: f32,
-    checkbox_check_size: f32,
-    checkbox_box_color: Action_Color,
     checkbox_border_color: Action_Color,
+    checkbox_check_size: f32,
     checkbox_check_color: Action_Color,
+    checkbox_gap: f32,
+    checkbox_text: Typography,
+    checkbox_text_color: u32,
+
+    label_gap: f32,
+    label_text: Typography,
+    label_text_color: u32,
+
+    field_width: f32,
+    field_gap: f32,
+    field_padding: Inset,
+    field_border: f32,
+    field_color: Action_Color,
+    field_border_color: Action_Color,
+    field_text: Typography,
+    field_text_color: u32,
+    field_selection_color: u32,
+    field_caret_color: u32,
+
+    slider_fill_color: Action_Color,
 
     accordion_padding: Inset,
-    accordion_text: Text_Style,
-    accordion_box_color: Action_Color,
-    accordion_text_color: Action_Color,
+    accordion_color: Action_Color,
+    accordion_icon_scale: f32,
+    accordion_text: Typography,
+    accordion_text_color: u32,
 
     tree_head_padding: Inset,
-    tree_head_text: Text_Style,
+    tree_head_color: Action_Color,
+    tree_head_icon_scale: f32,
+    tree_head_text: Typography,
+    tree_head_text_color: u32,
     tree_body_padding: Inset,
     tree_body_gap: [2]f32,
-    tree_head_color: Action_Color,
-    tree_head_text_color: Action_Color
 }
 
 Style_Var :: struct {
@@ -71,49 +75,44 @@ Style_Var :: struct {
         f32,
         Inset,
         Action_Color,
-        Text_Style,
+        Typography,
     },
 }
 
 style: Style
 style_vars: [dynamic]Style_Var
 
-init_style :: proc() {
-    style = get_default_style()
-}
-
-destroy_style :: proc() {
-    delete(style_vars)
-}
-
-make_action_color :: proc(default: u32) -> Action_Color {
-    return {
-        none = default,
-        hover = default,
-        active = default,
-    }
-}
-
-get_action_color :: proc(action_state: Action_State, action_color: Action_Color) -> u32 {
-    switch action_state {
-    case .None:
-        return action_color.none
-    case .Hover:
-        return action_color.hover
-    case .Active:
-        return action_color.active
-    }
-
-    return action_color.none
-}
-
 get_default_style :: proc() -> Style {
     return {
-        window_border = make_inset(all = 2),
+        scrollbar_size = 10,
+        scrollbar_padding = 1,
+        scrollbar_color = 0x1e1e1eff,
+        track_color = 0x1e1e1eff,
+        thumb_color = {
+            base = 0x6f3a3aff,
+            hover = 0xa85050ff,
+            active = 0xd07070ff,
+        },
+
         window_padding = make_inset(all = 4),
-        window_gap = {2, 2},
-        window_box_color = 0x1e1e1eff,
-        window_border_color = 0x111111ff,
+        window_border = make_inset(all = 1),
+        window_border_color = {
+            base = 0xffffffff,
+            hover = 0x111111ff,
+            active = 0x661111ff,
+        },
+        window_head_color = {
+            base = 0x6e2d2dff,
+            hover = 0x6e2d2dff,
+            active = 0xa03535ff,
+        },
+        window_body_color = 0x1e1e1eff,
+        window_title_text = {
+            font_size = 12,
+            line_height = 18,
+            font_weight = .Regular,
+        },
+        window_title_color = 0xffffffff,
 
         text = {
             font_size = 12,
@@ -123,117 +122,116 @@ get_default_style :: proc() -> Style {
         text_color = 0xffffffff,
 
         button_padding = make_inset(x = 6, y = 3),
+            button_color = {
+            base = 0x6f3a3aff,
+            hover = 0xa85050ff,
+            active = 0xd07070ff,
+        },
         button_text = {
             font_size = 12,
             line_height = 18,
         },
-        button_box_color = {
-            none = 0x6f3a3aff,
-            hover = 0xa85050ff,
-            active = 0xd07070ff,
+        button_text_color = 0xffffffff,
+
+        checkbox_size = 18,
+        checkbox_color = {
+            base = 0x221111ff,
+            hover = 0x4a2222ff,
+            active = 0x783333ff,
         },
-        button_text_color = {
-            none = 0xffffffff,
-            hover = 0xffffffff,
-            active = 0xffffffff
+        checkbox_border = 1,
+        checkbox_border_color = {
+            base = 0x553333ff,
+            hover = 0x884c4cff,
+            active = 0xae6666ff,
         },
+        checkbox_check_size = 10,
+        checkbox_check_color = {
+            base = 0x442222ff,
+            hover = 0x803838ff,
+            active = 0xaa5050ff,
+        },
+        checkbox_gap = 2,
+        checkbox_text = {
+            font_size = 12,
+            line_height = 18,
+        },
+        checkbox_text_color = 0xffffffff,
 
         label_gap = 4,
         label_text = {
             font_size = 12,
             line_height = 18,
-            font_weight = .Regular,
         },
-        label_color = 0xddccccff,
+        label_text_color = 0xddccccff,
 
-        field_border = make_inset(all = 1),
-        field_padding = make_inset(all = 4),
-        field_gap = {2, 2},
-        field_text = {
-            font_size = 12,
-            line_height = 18,
-            font_weight = .Regular,
-        },
-        field_box_color = {
-            none = 0x221111ff,
+        field_width = 200,
+        field_gap = 2,
+        field_padding = make_inset(x = 4, y = 2),
+        field_border = 1,
+        field_color = {
+            base = 0x221111ff,
             hover = 0x4a2222ff,
             active = 0x783333ff,
         },
         field_border_color = {
-            none = 0x553333ff,
+            base = 0x553333ff,
             hover = 0x884c4cff,
             active = 0xae6666ff,
         },
-        field_text_color = {
-            none = 0xffffffff,
-            hover = 0xffffffff,
-            active = 0xffffffff,
+        field_text = {
+            font_size = 12,
+            line_height = 18,
         },
+        field_text_color = 0xffffffff,
+        field_selection_color = 0xae6666ff,
+        field_caret_color = 0xffffffff,
 
-        slider_color = {
-            none = 0x553333ff,
+        slider_fill_color = {
+            base = 0x553333ff,
             hover = 0x884c4cff,
             active = 0xae6666ff,
-        },
-
-        checkbox_size = 18,
-        checkbox_border = 1,
-        checkbox_check_size = 10,
-        checkbox_box_color = {
-            none = 0x221111ff,
-            hover = 0x4a2222ff,
-            active = 0x783333ff,
-        },
-        checkbox_border_color = {
-            none = 0x553333ff,
-            hover = 0x884c4cff,
-            active = 0xae6666ff,
-        },
-        checkbox_check_color = {
-            none = 0x442222ff,
-            hover = 0x803838ff,
-            active = 0xaa5050ff,
         },
 
         accordion_padding = make_inset(all = 4),
+        accordion_color = {
+            base = 0x402525ff,
+            hover = 0x783c3cff,
+            active = 0xa85555ff,
+        },
+        accordion_icon_scale = 0.5,
         accordion_text = {
             font_size = 12,
             line_height = 18,
-            font_weight = .Regular,
         },
-        accordion_box_color = {
-            none = 0x402525ff,
+        accordion_text_color = 0xffffffff,
+
+        tree_head_padding = make_inset(x = 4, y = 1),
+        tree_head_color = {
+            base = 0x1e1e1eff,
             hover = 0x783c3cff,
             active = 0xa85555ff,
         },
-        accordion_text_color = {
-            none = 0xffffffff,
-            hover = 0xffffffff,
-            active = 0xffffffff,
-        },
-
-        tree_head_padding = make_inset(x = 4, y = 1),
+        tree_head_icon_scale = 0.4,
         tree_head_text = {
             font_size = 12,
             line_height = 18,
-            font_weight = .Regular,
         },
-        tree_body_padding = make_inset(8, 0, 0, 4),
+        tree_head_text_color = 0xffffffff,
+        tree_body_padding = make_inset(left = 8, top = 2),
         tree_body_gap = {2, 2},
-        tree_head_color = {
-            none = 0x1e1e1eff,
-            hover = 0x783c3cff,
-            active = 0xa85555ff,
-        },
-        tree_head_text_color = {
-            none = 0xffffffff,
-            hover = 0xffffffff,
-            active = 0xffffffff,
-        },
     }
 }
 
-push_style_var :: proc(pointer: ^$T, value: T) where T == i32 || T == u32 || T == f32 || T == Inset || T == Action_Color || T == Text_Style {
+init_style :: proc() {
+    style = get_default_style()
+}
+
+destroy_style :: proc() {
+    delete(style_vars)
+}
+
+push_style_var :: proc(pointer: ^$T, value: T) where T == i32 || T == u32 || T == f32 || T == Inset || T == Action_Color || T == Typography {
     append(&style_vars, Style_Var{
         pointer = pointer,
         value = pointer^,
@@ -260,7 +258,7 @@ pop_style_var :: proc() {
         (^Inset)(var.pointer)^ = v
     case Action_Color:
         (^Action_Color)(var.pointer)^ = v
-    case Text_Style:
-        (^Text_Style)(var.pointer)^ = v
+    case Typography:
+        (^Typography)(var.pointer)^ = v
     }
 }
