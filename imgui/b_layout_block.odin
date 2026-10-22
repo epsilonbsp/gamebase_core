@@ -97,6 +97,8 @@ begin_root_block :: proc(size: [2]f32) {
 
     get_or_set_block_state(layout.root_block.id)
 
+    begin_layer(make_layer(.Background, 0), 0)
+
     push_id(layout.root_block.id)
 }
 
@@ -109,6 +111,8 @@ end_root_block :: proc() {
     update_block_state(block_state, block.cursor.total_size, block.grid_index, block.item_count)
 
     pop_id()
+
+    end_layer()
 }
 
 begin_block :: proc(

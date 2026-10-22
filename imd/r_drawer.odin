@@ -1,5 +1,7 @@
 package imd
 
+import "core:slice"
+
 import renderer "../renderer"
 
 TEXTURE_SLOT_CAP :: 4
@@ -24,6 +26,9 @@ Command :: struct {
     buffer_type: Buffer_Type,
     buffer_start: i32,
     buffer_end: i32,
+
+    // Commands are drawn in ascending layer order, submission order is kept within a layer
+    layer: u32,
 
     clip_rect: Rect,
 
@@ -67,6 +72,10 @@ draw_buffers :: proc() {
 
     add_command()
 
+    slice.stable_sort_by(drawer.commands[:], proc(a: Command, b: Command) -> bool {
+        return a.layer < b.layer
+    })
+
     for command in drawer.commands {
         buffer := drawer.buffers[command.buffer_type]
 
@@ -74,6 +83,8 @@ draw_buffers :: proc() {
     }
 
     clear(&drawer.commands)
+
+    drawer.command.layer = 0
 
     for buffer in drawer.buffers {
         buffer.clear()
@@ -140,6 +151,18 @@ set_proj_view :: proc(projection: matrix[4, 4]f32, view: matrix[4, 4]f32) {
 
     drawer.command.projection = projection
     drawer.command.view = view
+}
+
+set_layer :: proc(layer: u32) {
+    if drawer.command.layer != layer {
+        add_command()
+    }
+
+    drawer.command.layer = layer
+}
+
+get_layer :: proc() -> u32 {
+    return drawer.command.layer
 }
 
 set_clip_rect_base :: proc(clip_rect: Rect) {

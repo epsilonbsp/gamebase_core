@@ -15,6 +15,8 @@ begin_window :: proc(title: string) {
 
     block := get_block_pointer()
 
+    begin_layer(make_layer(.Window, get_window_order(block.id)), block.id)
+
     // Body takes hover so items of windows behind it do not react
     interact(block.id, block.position, block.size)
 
@@ -35,4 +37,5 @@ begin_window :: proc(title: string) {
 
 end_window :: proc() {
     end_block()
+    end_layer()
 }

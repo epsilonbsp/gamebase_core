@@ -80,7 +80,7 @@ scrollbar_axis :: proc(
         delta := SIGN * get_drag_delta(.Zero)[I] * (scroll_max / thumb_free)
 
         scroll = clamp(f32(state.active_value) + delta, 0, scroll_max)
-    } else if io.wheel_delta[I] != 0 && is_box_mouse_over(get_block_inner_position(block), inner_size) {
+    } else if io.wheel_delta[I] != 0 && state.hover_owner_id == get_layer_owner_id() && is_box_mouse_over(get_block_inner_position(block), inner_size) {
         scroll = clamp(scroll + SIGN * io.wheel_delta[I] * 10, 0, scroll_max)
     }
 

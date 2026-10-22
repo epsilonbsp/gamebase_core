@@ -18,9 +18,12 @@ Interaction :: struct {
 state: struct {
     id_stack: [dynamic]u32,
 
-    // Hover is resolved one frame late, the last item submitted under the mouse is on top and wins
+    // Hover is resolved one frame late, item under the mouse on the highest layer wins, then the last submitted
     hover_id: u32,
+    hover_owner_id: u32,
     next_hover_id: u32,
+    next_hover_owner_id: u32,
+    next_hover_layer: u32,
 
     // Active item owns the mouse from press until release
     active_id: u32,
@@ -32,6 +35,10 @@ state: struct {
     focus_id: u32,
 
     clip_stack: [dynamic]Clip,
+
+    layer_stack: [dynamic]Layer_Context,
+    window_order: [dynamic]u32,
+    submitted_window_ids: [dynamic]u32,
 
     open_states: map[u32]bool,
 }
@@ -45,11 +52,18 @@ destroy_state :: proc() {
     delete(state.id_stack)
     delete(state.clip_stack)
     delete(state.open_states)
+
+    destroy_layers()
 }
 
 update_state :: proc() {
     state.hover_id = state.next_hover_id
+    state.hover_owner_id = state.next_hover_owner_id
     state.next_hover_id = 0
+    state.next_hover_owner_id = 0
+    state.next_hover_layer = 0
+
+    update_layers()
 
     // Item that owned the mouse was not submitted this frame
     if !state.is_active_id_alive {
@@ -163,12 +177,27 @@ is_focus_id :: proc(id: u32) -> bool {
     return state.focus_id == id
 }
 
-// Nested clips are intersected with their parent
+get_clip :: proc() -> (Clip, bool) {
+    if len(state.clip_stack) <= get_clip_base() {
+        return {}, false
+    }
+
+    return state.clip_stack[len(state.clip_stack) - 1], true
+}
+
+apply_clip :: proc() {
+    if clip, ok := get_clip(); ok {
+        imd.set_clip_rect(clip.position, clip.size)
+    } else {
+        imd.set_clip_rect({})
+    }
+}
+
+// Nested clips within the same layer are intersected with their parent
 push_clip :: proc(position: [2]f32, size: [2]f32) {
     clip := Clip{position, size}
 
-    if len(state.clip_stack) > 0 {
-        parent := state.clip_stack[len(state.clip_stack) - 1]
+    if parent, ok := get_clip(); ok {
 
         left := max(clip.position.x, parent.position.x)
         right := min(clip.position.x + clip.size.x, parent.position.x + parent.size.x)
@@ -181,33 +210,23 @@ push_clip :: proc(position: [2]f32, size: [2]f32) {
 
     append(&state.clip_stack, clip)
 
-    imd.set_clip_rect(clip.position, clip.size)
+    apply_clip()
 }
 
 pop_clip :: proc() {
-    if len(state.clip_stack) == 0 {
+    if len(state.clip_stack) <= get_clip_base() {
         return
     }
 
     pop(&state.clip_stack)
 
-    if len(state.clip_stack) > 0 {
-        clip := state.clip_stack[len(state.clip_stack) - 1]
-
-        imd.set_clip_rect(clip.position, clip.size)
-    } else {
-        imd.set_clip_rect({})
-    }
+    apply_clip()
 }
 
 is_clip_mouse_over :: proc() -> bool {
-    if len(state.clip_stack) == 0 {
-        return true
-    }
+    clip, ok := get_clip()
 
-    clip := state.clip_stack[len(state.clip_stack) - 1]
-
-    return is_box_mouse_over(clip.position, clip.size)
+    return !ok || is_box_mouse_over(clip.position, clip.size)
 }
 
 get_open_state :: proc(id: u32, default: bool = false) -> bool {
@@ -223,8 +242,10 @@ set_open_state :: proc(id: u32, open: bool) {
 }
 
 interact :: proc(id: u32, position: [2]f32, size: [2]f32) -> (interaction: Interaction) {
-    if is_box_mouse_over(position, size) && is_clip_mouse_over() {
+    if layer := get_layer(); layer >= state.next_hover_layer && is_box_mouse_over(position, size) && is_clip_mouse_over() {
         state.next_hover_id = id
+        state.next_hover_owner_id = get_layer_owner_id()
+        state.next_hover_layer = layer
     }
 
     interaction.is_hovered = state.hover_id == id && (state.active_id == 0 || state.active_id == id)
