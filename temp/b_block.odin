@@ -48,10 +48,11 @@ Block :: struct {
     overflow_y: Block_Overflow,
     is_auto_wrap: bool,
     column_count: i32,
-    identifier: string,
+    id: u32,
     cursor: Cursor,
     grid_index: [2]i32,
     item_count: i32,
+    is_clip: bool,
 }
 
 make_block :: proc(
@@ -71,7 +72,7 @@ make_block :: proc(
     overflow_y: Block_Overflow = .Visible,
     is_auto_wrap: bool = false,
     column_count: i32 = 1,
-    identifier: string = "",
+    id: u32 = 0,
     is_clip: bool = false,
 ) -> Block {
     return {
@@ -91,7 +92,7 @@ make_block :: proc(
         overflow_y = overflow_y,
         is_auto_wrap = is_auto_wrap,
         column_count = column_count,
-        identifier = identifier,
+        id = id,
     }
 }
 

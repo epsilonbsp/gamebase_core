@@ -12,11 +12,6 @@ Scrollbar_Placement :: enum u8 {
     End,
 }
 
-scrollbar_state: struct {
-    is_active: [Scrollbar_Axis]bool,
-    offset: [Scrollbar_Axis]f32,
-}
-
 // Local space has both axes growing positive (right, down), world space is y-up
 local_to_world :: proc(origin: [2]f32, local: [2]f32) -> [2]f32 {
     return origin + {local.x, -local.y}
@@ -74,37 +69,31 @@ scrollbar_axis :: proc(
     world_bar_position := local_to_world(padding_position, bar_position)
     world_thumb_position := local_to_world(padding_position, thumb_position)
 
-    is_hover := is_box_mouse_over(world_thumb_position, thumb_size)
+    // State
+    interaction := interact(get_id(axis == .X ? "#scrollbar_x" : "#scrollbar_y"), world_thumb_position, thumb_size)
 
-    if is_hover && was_drag_started(.Zero) {
-        scrollbar_state.is_active[axis] = true
-        scrollbar_state.offset[axis] = scroll
+    if interaction.was_pressed {
+        state.active_value = f64(scroll)
     }
 
-    if scrollbar_state.is_active[axis] {
+    if interaction.is_active {
         delta := SIGN * get_drag_delta(.Zero)[I] * (scroll_max / thumb_free)
 
-        scroll = clamp(scrollbar_state.offset[axis] + delta, 0, scroll_max)
+        scroll = clamp(f32(state.active_value) + delta, 0, scroll_max)
     } else if io.wheel_delta[I] != 0 && is_box_mouse_over(get_block_inner_position(block), inner_size) {
         scroll = clamp(scroll + SIGN * io.wheel_delta[I] * 10, 0, scroll_max)
     }
 
-    if was_drag_ended(.Zero) {
-        scrollbar_state.is_active[axis] = false
-        scrollbar_state.offset[axis] = 0
-    }
-
     block_state.scroll_offset[I] = SIGN * scroll
 
-    action := make_action(is_hover, scrollbar_state.is_active[axis])
-
+    // Draw
     imd.draw_2d_rect_tl(world_bar_position, bar_size, style.scrollbar_color)
-    imd.draw_2d_rect_tl(world_thumb_position, thumb_size, get_action_color(action, style.thumb_color))
+    imd.draw_2d_rect_tl(world_thumb_position, thumb_size, get_action_color(interaction.action, style.thumb_color))
 }
 
 scrollbar :: proc(x_placement := Scrollbar_Placement.End, y_placement := Scrollbar_Placement.End) {
     block := get_block_pointer()
-    block_state, block_state_ok := get_block_state_pointer(block.identifier)
+    block_state, block_state_ok := get_block_state_pointer(block.id)
 
     if !block_state_ok {
         return

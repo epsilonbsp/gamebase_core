@@ -1,6 +1,5 @@
 package temp
 
-import imd "../imd"
 import platform "../platform"
 
 get_root_block :: proc() -> Block {
@@ -43,44 +42,44 @@ clear_blocks :: proc() {
     clear(&layout.block_stack)
 }
 
-get_block_state :: proc(identifier: string) -> (Block_State, bool) {
-    return layout.block_states[identifier]
+get_block_state :: proc(id: u32) -> (Block_State, bool) {
+    return layout.block_states[id]
 }
 
-get_block_state_pointer :: proc(identifier: string) -> (^Block_State, bool) {
-    return &layout.block_states[identifier]
+get_block_state_pointer :: proc(id: u32) -> (^Block_State, bool) {
+    return &layout.block_states[id]
 }
 
-set_block_state :: proc(identifier: string, block_state: Block_State) {
-    layout.block_states[identifier] = block_state
+set_block_state :: proc(id: u32, block_state: Block_State) {
+    layout.block_states[id] = block_state
 }
 
-get_or_set_block_state :: proc(identifier: string, block_state: Block_State = {}) -> Block_State {
-    _, ok := get_block_state(identifier)
+get_or_set_block_state :: proc(id: u32, block_state: Block_State = {}) -> Block_State {
+    _, ok := get_block_state(id)
 
     if !ok {
-        set_block_state(identifier, block_state)
+        set_block_state(id, block_state)
     }
 
-    block_state, _ := get_block_state(identifier)
+    block_state, _ := get_block_state(id)
 
     return block_state
 }
 
-get_or_set_block_state_pointer :: proc(identifier: string, block_state: Block_State = {}) -> ^Block_State {
-    _, ok := get_block_state_pointer(identifier)
+get_or_set_block_state_pointer :: proc(id: u32, block_state: Block_State = {}) -> ^Block_State {
+    _, ok := get_block_state_pointer(id)
 
     if !ok {
-        set_block_state(identifier, block_state)
+        set_block_state(id, block_state)
     }
 
-    block_state, _ := get_block_state_pointer(identifier)
+    block_state, _ := get_block_state_pointer(id)
 
     return block_state
 }
 
-remove_block_state :: proc(identifier: string) {
-    delete_key(&layout.block_states, identifier)
+remove_block_state :: proc(id: u32) {
+    delete_key(&layout.block_states, id)
 }
 
 clear_block_states :: proc() {
@@ -93,19 +92,23 @@ begin_root_block :: proc(size: [2]f32) {
         size = size,
         type = .Flow,
         mode = .Next_Stride,
-        identifier = "Root",
+        id = get_id("Root"),
     )
 
-    get_or_set_block_state(layout.root_block.identifier)
+    get_or_set_block_state(layout.root_block.id)
+
+    push_id(layout.root_block.id)
 }
 
 end_root_block :: proc() {
     advance_layout(true)
 
     block := get_block_pointer()
-    block_state, _ := get_block_state_pointer(block.identifier)
+    block_state, _ := get_block_state_pointer(block.id)
 
     update_block_state(block_state, block.cursor.total_size, block.grid_index, block.item_count)
+
+    pop_id()
 }
 
 begin_block :: proc(
@@ -140,9 +143,9 @@ begin_block :: proc(
         overflow_y = overflow_y,
         is_auto_wrap = is_auto_wrap,
         column_count = column_count,
-        identifier = identifier,
+        id = get_id(identifier),
     )
-    block_state := get_or_set_block_state(block.identifier)
+    block_state := get_or_set_block_state(block.id)
 
     advance_layout()
     block.position, block.size = position_layout({})
@@ -155,6 +158,7 @@ begin_block :: proc(
     layout.last_cell_size = {}
 
     push_block(block)
+    push_id(block.id)
 }
 
 begin_block_content :: proc() {
@@ -175,7 +179,9 @@ begin_block_content :: proc() {
             size.y += window_size.y - size.y
         }
 
-        imd.set_clip_rect(get_block_inner_position(block), size)
+        push_clip(get_block_inner_position(block), size)
+
+        block.is_clip = true
     }
 }
 
@@ -184,13 +190,16 @@ end_block :: proc() {
 
     block := get_block_pointer()
 
-    if block_state, block_state_ok := get_block_state_pointer(block.identifier); block_state_ok {
+    if block_state, block_state_ok := get_block_state_pointer(block.id); block_state_ok {
         update_block_state(block_state, block.cursor.total_size, block.grid_index, block.item_count)
     }
 
     layout.last_cell_size = block.size
 
-    imd.set_clip_rect({})
+    if block.is_clip {
+        pop_clip()
+    }
 
+    pop_id()
     pop_block()
 }

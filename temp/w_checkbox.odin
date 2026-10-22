@@ -5,6 +5,9 @@ import imd "../imd"
 checkbox :: proc(label: string, value: ^bool) -> bool {
     advance_layout()
 
+    id := get_id(label)
+    label_text := get_label_text(label)
+
     cursor: Cursor
 
     // Checkbox
@@ -13,7 +16,7 @@ checkbox :: proc(label: string, value: ^bool) -> bool {
 
     advance_cursor(&cursor, .Horizontal, checkbox_size, style.checkbox_gap)
 
-    text_info := get_text_info(label, style.checkbox_text)
+    text_info := get_text_info(label_text, style.checkbox_text)
     text_position := cursor.position
     text_size := text_info.size
 
@@ -28,9 +31,10 @@ checkbox :: proc(label: string, value: ^bool) -> bool {
     align_y(&text_position, .Center, size.y, text_size.y)
 
     // State
-    action := get_box_action(position, size)
+    interaction := interact(id, position, size)
+    action := interaction.action
 
-    if was_action_released(action) {
+    if interaction.was_clicked {
         value^ = !value^
     }
 
@@ -49,7 +53,7 @@ checkbox :: proc(label: string, value: ^bool) -> bool {
 
     draw_text(
         position + text_position,
-        label,
+        label_text,
         style.checkbox_text,
         style.checkbox_text_color,
         text_info,
@@ -61,6 +65,9 @@ checkbox :: proc(label: string, value: ^bool) -> bool {
 radio :: proc(label: string, value: ^i32, option: i32) -> bool {
     advance_layout()
 
+    id := get_id(label)
+    label_text := get_label_text(label)
+
     cursor: Cursor
 
     // Checkbox
@@ -69,7 +76,7 @@ radio :: proc(label: string, value: ^i32, option: i32) -> bool {
 
     advance_cursor(&cursor, .Horizontal, checkbox_size, style.checkbox_gap)
 
-    text_info := get_text_info(label, style.checkbox_text)
+    text_info := get_text_info(label_text, style.checkbox_text)
     text_position := cursor.position
     text_size := text_info.size
 
@@ -84,9 +91,10 @@ radio :: proc(label: string, value: ^i32, option: i32) -> bool {
     align_y(&text_position, .Center, size.y, text_size.y)
 
     // State
-    action := get_box_action(position, size)
+    interaction := interact(id, position, size)
+    action := interaction.action
 
-    if was_action_released(action) {
+    if interaction.was_clicked {
         value^ = option
     }
 
@@ -106,7 +114,7 @@ radio :: proc(label: string, value: ^i32, option: i32) -> bool {
 
     draw_text(
         position + text_position,
-        label,
+        label_text,
         style.checkbox_text,
         style.checkbox_text_color,
         text_info,

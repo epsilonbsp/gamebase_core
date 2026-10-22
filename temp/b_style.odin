@@ -34,6 +34,37 @@ Style :: struct {
     checkbox_gap: f32,
     checkbox_text: Typography,
     checkbox_text_color: u32,
+
+    label_gap: f32,
+    label_text: Typography,
+    label_text_color: u32,
+
+    field_width: f32,
+    field_gap: f32,
+    field_padding: Inset,
+    field_border: f32,
+    field_color: Action_Color,
+    field_border_color: Action_Color,
+    field_text: Typography,
+    field_text_color: u32,
+    field_selection_color: u32,
+    field_caret_color: u32,
+
+    slider_fill_color: Action_Color,
+
+    accordion_padding: Inset,
+    accordion_color: Action_Color,
+    accordion_icon_scale: f32,
+    accordion_text: Typography,
+    accordion_text_color: u32,
+
+    tree_head_padding: Inset,
+    tree_head_color: Action_Color,
+    tree_head_icon_scale: f32,
+    tree_head_text: Typography,
+    tree_head_text_color: u32,
+    tree_body_padding: Inset,
+    tree_body_gap: [2]f32,
 }
 
 Style_Var :: struct {
@@ -126,6 +157,69 @@ get_default_style :: proc() -> Style {
             line_height = 18,
         },
         checkbox_text_color = 0xffffffff,
+
+        label_gap = 4,
+        label_text = {
+            font_size = 12,
+            line_height = 18,
+        },
+        label_text_color = 0xddccccff,
+
+        field_width = 200,
+        field_gap = 2,
+        field_padding = make_inset(x = 4, y = 2),
+        field_border = 1,
+        field_color = {
+            base = 0x221111ff,
+            hover = 0x4a2222ff,
+            active = 0x783333ff,
+        },
+        field_border_color = {
+            base = 0x553333ff,
+            hover = 0x884c4cff,
+            active = 0xae6666ff,
+        },
+        field_text = {
+            font_size = 12,
+            line_height = 18,
+        },
+        field_text_color = 0xffffffff,
+        field_selection_color = 0xae6666ff,
+        field_caret_color = 0xffffffff,
+
+        slider_fill_color = {
+            base = 0x553333ff,
+            hover = 0x884c4cff,
+            active = 0xae6666ff,
+        },
+
+        accordion_padding = make_inset(all = 4),
+        accordion_color = {
+            base = 0x402525ff,
+            hover = 0x783c3cff,
+            active = 0xa85555ff,
+        },
+        accordion_icon_scale = 0.5,
+        accordion_text = {
+            font_size = 12,
+            line_height = 18,
+        },
+        accordion_text_color = 0xffffffff,
+
+        tree_head_padding = make_inset(x = 4, y = 1),
+        tree_head_color = {
+            base = 0x1e1e1eff,
+            hover = 0x783c3cff,
+            active = 0xa85555ff,
+        },
+        tree_head_icon_scale = 0.4,
+        tree_head_text = {
+            font_size = 12,
+            line_height = 18,
+        },
+        tree_head_text_color = 0xffffffff,
+        tree_body_padding = make_inset(left = 8, top = 2),
+        tree_body_gap = {2, 2},
     }
 }
 
@@ -137,7 +231,7 @@ destroy_style :: proc() {
     delete(style_vars)
 }
 
-push_style_var :: proc(pointer: ^$T, value: T) where T == i32 || T == u32 || T == f32 || T == Inset || T == Action_Color || T == Text_Style {
+push_style_var :: proc(pointer: ^$T, value: T) where T == i32 || T == u32 || T == f32 || T == Inset || T == Action_Color || T == Typography {
     append(&style_vars, Style_Var{
         pointer = pointer,
         value = pointer^,

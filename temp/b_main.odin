@@ -12,6 +12,8 @@ init :: proc() {
 
 destroy :: proc() {
     destroy_layout()
+    destroy_state()
+    destroy_text_edit()
 }
 
 begin :: proc() {
@@ -28,6 +30,8 @@ end :: proc() {
     end_root_block()
 
     clear_layout()
+    update_state()
+    update_text_edit()
     clear_inputs()
 
     window_size := platform.get_window_size()

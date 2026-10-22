@@ -5,8 +5,11 @@ import imd "../imd"
 button :: proc(label: string) -> bool {
     advance_layout()
 
+    id := get_id(label)
+    label_text := get_label_text(label)
+
     // Text
-    text_info := get_text_info(label, style.button_text)
+    text_info := get_text_info(label_text, style.button_text)
     text_position: [2]f32
     text_size := text_info.size
 
@@ -21,11 +24,11 @@ button :: proc(label: string) -> bool {
     align_y(&text_position, .Center, inner_size.y, content_size.y)
 
     // State
-    action := get_box_action(position, size)
+    interaction := interact(id, position, size)
 
     // Draw
-    imd.draw_2d_rect_tl(position, size, get_action_color(action, style.button_color))
-    draw_text(inner_position + text_position, label, style.button_text, style.button_text_color, text_info)
+    imd.draw_2d_rect_tl(position, size, get_action_color(interaction.action, style.button_color))
+    draw_text(inner_position + text_position, label_text, style.button_text, style.button_text_color, text_info)
 
-    return was_action_released(action)
+    return interaction.was_clicked
 }

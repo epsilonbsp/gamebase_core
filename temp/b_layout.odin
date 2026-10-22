@@ -5,7 +5,7 @@ import glm "core:math/linalg/glsl"
 layout: struct {
     root_block: Block,
     block_stack: [dynamic]Block,
-    block_states: map[string]Block_State,
+    block_states: map[u32]Block_State,
 
     last_cell_size: [2]f32,
 
@@ -67,7 +67,7 @@ wrap_layout :: proc() {
         is_next_stride = glm.dot(stride_size, stride_size) > 0
 
         if is_next_stride {
-            if block_state, block_state_ok := get_block_state_pointer(block.identifier); block_state_ok {
+            if block_state, block_state_ok := get_block_state_pointer(block.id); block_state_ok {
                 row := get_block_stride_pointer(block_state, block.grid_index.y + block.column_count)
 
                 row.next_size.x = max(row.next_size.x, stride_size.x)
@@ -113,7 +113,7 @@ advance_layout :: proc(is_force_wrap: bool = false) {
 
 available_layout_size :: proc() -> [2]f32 {
     block := get_block_pointer()
-    block_state, block_state_ok := get_block_state_pointer(block.identifier)
+    block_state, block_state_ok := get_block_state_pointer(block.id)
 
     return get_block_available_size(block, block_state, block_state_ok)
 }
@@ -149,7 +149,7 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
 
     handle_flow :: proc(item_size: [2]f32) -> ([2]f32, [2]f32) {
         block := get_block_pointer()
-        block_state, block_state_ok := get_block_state_pointer(block.identifier)
+        block_state, block_state_ok := get_block_state_pointer(block.id)
 
         inner_size := get_block_inner_size(block)
 
@@ -189,7 +189,7 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
 
     handle_flex :: proc(item_size: [2]f32) -> ([2]f32, [2]f32) {
         block := get_block_pointer()
-        block_state, block_state_ok := get_block_state_pointer(block.identifier)
+        block_state, block_state_ok := get_block_state_pointer(block.id)
 
         inner_size := get_block_inner_size(block)
 
@@ -272,7 +272,7 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
 
     handle_grid :: proc(item_size: [2]f32) -> ([2]f32, [2]f32) {
         block := get_block_pointer()
-        block_state, block_state_ok := get_block_state_pointer(block.identifier)
+        block_state, block_state_ok := get_block_state_pointer(block.id)
 
         inner_size := get_block_inner_size(block)
 
@@ -332,7 +332,7 @@ position_layout :: proc(item_size: [2]f32) -> (position: [2]f32, size: [2]f32) {
     }
 
     block := get_block_pointer()
-    block_state, block_state_ok := get_block_state_pointer(block.identifier)
+    block_state, block_state_ok := get_block_state_pointer(block.id)
 
     switch block.type {
     case .Flow:

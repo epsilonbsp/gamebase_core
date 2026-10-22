@@ -26,7 +26,3 @@ is_box_mouse_over :: proc(position: [2]f32, size: [2]f32) -> bool {
     return mouse_position.x >= position.x && mouse_position.x <= position.x + size.x &&
            mouse_position.y <= position.y && mouse_position.y >= position.y - size.y
 }
-
-get_box_action :: proc(position: [2]f32, size: [2]f32) -> Action {
-    return get_action(is_box_mouse_over(position, size))
-}
