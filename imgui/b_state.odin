@@ -4,6 +4,7 @@ import "core:strings"
 import "core:hash"
 
 import imd "../imd"
+import platform "../platform"
 
 Interaction :: struct {
     action: Action,
@@ -45,6 +46,11 @@ state: struct {
     is_popup_submitted: bool,
 
     open_states: map[u32]bool,
+    window_states: map[u32]Window_State,
+
+    // Cursor requested this frame, applied to platform at the end of the frame
+    cursor_type: platform.Cursor_Type,
+    applied_cursor_type: platform.Cursor_Type,
 }
 
 Clip :: struct {
@@ -56,6 +62,7 @@ destroy_state :: proc() {
     delete(state.id_stack)
     delete(state.clip_stack)
     delete(state.open_states)
+    delete(state.window_states)
 
     destroy_layers()
 }
@@ -68,6 +75,14 @@ update_state :: proc() {
     state.next_hover_layer = 0
 
     update_layers()
+
+    if state.cursor_type != state.applied_cursor_type {
+        platform.set_cursor_type(state.cursor_type)
+
+        state.applied_cursor_type = state.cursor_type
+    }
+
+    state.cursor_type = .Default
 
     // Item that owned the mouse was not submitted this frame
     if !state.is_active_id_alive {
@@ -277,4 +292,8 @@ interact :: proc(id: u32, position: [2]f32, size: [2]f32) -> (interaction: Inter
     interaction.action = make_action(interaction.is_hovered, interaction.is_active)
 
     return
+}
+
+set_cursor_type :: proc(type: platform.Cursor_Type) {
+    state.cursor_type = type
 }

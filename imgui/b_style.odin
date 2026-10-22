@@ -16,6 +16,10 @@ Style :: struct {
     window_body_color: u32,
     window_title_text: Typography,
     window_title_color: u32,
+    window_title_padding: f32,
+    window_collapse_icon_scale: f32,
+    window_resize_size: f32,
+    window_min_size: [2]f32,
 
     text: Typography,
     text_color: u32,
@@ -119,6 +123,10 @@ get_default_style :: proc() -> Style {
             font_weight = .Regular,
         },
         window_title_color = 0xffffffff,
+        window_title_padding = 4,
+        window_collapse_icon_scale = 0.4,
+        window_resize_size = 4,
+        window_min_size = {80, 40},
 
         text = {
             font_size = 12,

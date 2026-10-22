@@ -63,79 +63,77 @@ step :: proc() {
 
     mouse := platform.get_mouse_position()
 
-    temp.item_position({100, -100})
-    temp.item_size([2]f32{200, 200})
-    temp.begin_window("Window")
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({500, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.next_stride()
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.next_stride()
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.next_stride()
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.next_stride()
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.next_stride()
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({40, 40}, 0xff0000ff)
+    if temp.begin_window("Window", {100, -100}, {200, 200}) {
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.rect({500, 40}, 0xff0000ff)
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.next_stride()
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.next_stride()
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.next_stride()
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.next_stride()
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.next_stride()
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.rect({40, 40}, 0xff0000ff)
+        temp.rect({40, 40}, 0xff0000ff)
+    }
+
     temp.end_window()
 
-    temp.item_position({340, -100})
-    temp.item_size([2]f32{320, 360})
-    temp.begin_window("Widgets")
+    if temp.begin_window("Widgets", {340, -100}, {320, 360}) {
+        if temp.accordion("Basic") {
+            if temp.button("Button") {
+                fmt.println("clicked")
+            }
 
-    if temp.accordion("Basic") {
-        if temp.button("Button") {
-            fmt.println("clicked")
+            temp.checkbox("Checkbox", &widgets.is_checked)
+            temp.radio("A##radio", &widgets.option, 0)
+            temp.radio("B##radio", &widgets.option, 1)
         }
 
-        temp.checkbox("Checkbox", &widgets.is_checked)
-        temp.radio("A##radio", &widgets.option, 0)
-        temp.radio("B##radio", &widgets.option, 1)
-    }
+        if temp.accordion("Fields") {
+            temp.drag_int("Drag int", &widgets.drag_i)
+            temp.drag_float3("Drag float3", &widgets.drag_f3)
+            temp.slider_int("Slider int", &widgets.slider_i, 0, 10)
+            temp.slider_float2("Slider float2", &widgets.slider_f2, -1, 1)
+            temp.slider_enum("Slider enum", &widgets.shape)
+            temp.separator()
+            temp.dropdown("Dropdown", {"First", "Second", "Third"}, &widgets.dropdown_index)
+            temp.color_edit3("Color3", &widgets.color3)
+            temp.color_edit4("Color4", &widgets.color4)
+            temp.input_int("Input int", &widgets.input_i)
+            temp.input_float2("Input float2", &widgets.input_f2)
+            temp.input_text("Input text", widgets.text_buffer[:], &widgets.text_length)
+        }
 
-    if temp.accordion("Fields") {
-        temp.drag_int("Drag int", &widgets.drag_i)
-        temp.drag_float3("Drag float3", &widgets.drag_f3)
-        temp.slider_int("Slider int", &widgets.slider_i, 0, 10)
-        temp.slider_float2("Slider float2", &widgets.slider_f2, -1, 1)
-        temp.slider_enum("Slider enum", &widgets.shape)
-        temp.separator()
-        temp.dropdown("Dropdown", {"First", "Second", "Third"}, &widgets.dropdown_index)
-        temp.color_edit3("Color3", &widgets.color3)
-        temp.color_edit4("Color4", &widgets.color4)
-        temp.input_int("Input int", &widgets.input_i)
-        temp.input_float2("Input float2", &widgets.input_f2)
-        temp.input_text("Input text", widgets.text_buffer[:], &widgets.text_length)
-    }
+        if temp.begin_tree("Tree") {
+            temp.text("Leaf")
 
-    if temp.begin_tree("Tree") {
-        temp.text("Leaf")
+            if temp.begin_tree("Nested", false) {
+                temp.text("Nested leaf")
+                temp.end_tree()
+            }
 
-        if temp.begin_tree("Nested", false) {
-            temp.text("Nested leaf")
             temp.end_tree()
         }
-
-        temp.end_tree()
     }
 
     temp.end_window()
