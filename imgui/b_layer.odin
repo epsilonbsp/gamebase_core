@@ -29,6 +29,16 @@ destroy_layers :: proc() {
 }
 
 update_layers :: proc() {
+    // Popup closes when clicking outside of it, or when it was not submitted, but not on the frame it was opened
+    if state.popup_id != 0 && !state.was_popup_opened {
+        if !state.is_popup_submitted || (was_button_pressed(._1) && state.hover_owner_id != state.popup_id) {
+            close_popup()
+        }
+    }
+
+    state.was_popup_opened = false
+    state.is_popup_submitted = false
+
     // Clicking inside a window brings it to the front
     if was_button_pressed(._1) && state.hover_owner_id != 0 {
         for id, i in state.window_order {
@@ -126,4 +136,29 @@ end_layer :: proc() {
 
     imd.set_layer(layer_context.previous_layer)
     apply_clip()
+}
+
+// Only one popup is open at a time, opening another one closes the current one
+open_popup :: proc(id: u32) {
+    state.popup_id = id
+    state.was_popup_opened = true
+}
+
+close_popup :: proc() {
+    state.popup_id = 0
+}
+
+is_popup_open :: proc(id: u32) -> bool {
+    return state.popup_id == id
+}
+
+// Only call when is_popup_open returned true
+begin_popup :: proc(id: u32) {
+    state.is_popup_submitted = true
+
+    begin_layer(make_layer(.Popup, 0), id)
+}
+
+end_popup :: proc() {
+    end_layer()
 }

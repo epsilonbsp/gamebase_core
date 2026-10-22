@@ -22,7 +22,8 @@ get_field_height :: proc() -> f32 {
     return style.field_text.line_height + get_inset_size(get_field_inset()).y
 }
 
-begin_field :: proc(label: string, element_count: int) -> (field: Field) {
+// Reserved width is kept free after the elements, for content that is not an element
+begin_field :: proc(label: string, element_count: int, reserved_width: f32 = 0) -> (field: Field) {
     advance_layout()
 
     push_id(label)
@@ -31,6 +32,7 @@ begin_field :: proc(label: string, element_count: int) -> (field: Field) {
     field.label_info = get_text_info(field.label, style.label_text)
 
     label_width := len(field.label) > 0 ? field.label_info.size.x + style.label_gap : 0
+    label_width += reserved_width > 0 ? reserved_width + style.field_gap : 0
     element_height := get_field_height()
 
     // Layout
@@ -87,4 +89,15 @@ draw_field_value :: proc(position: [2]f32, size: [2]f32, value: $T, format: stri
 
     // Draw
     draw_text(position + text_position, text, style.field_text, style.field_text_color, text_info)
+}
+
+draw_field_text :: proc(position: [2]f32, size: [2]f32, text: string, max_x: f32 = 1e30) {
+    // Text
+    text_info := get_text_info(text, style.field_text)
+    text_position: [2]f32
+
+    align_y(&text_position, .Center, size.y, text_info.size.y)
+
+    // Draw
+    draw_text(position + text_position, text, style.field_text, style.field_text_color, text_info, max_x)
 }

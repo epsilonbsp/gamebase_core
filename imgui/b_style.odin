@@ -52,6 +52,12 @@ Style :: struct {
 
     slider_fill_color: Action_Color,
 
+    dropdown_icon_scale: f32,
+
+    separator_size: f32,
+    separator_margin: f32,
+    separator_color: u32,
+
     accordion_padding: Inset,
     accordion_color: Action_Color,
     accordion_icon_scale: f32,
@@ -192,6 +198,12 @@ get_default_style :: proc() -> Style {
             hover = 0x884c4cff,
             active = 0xae6666ff,
         },
+
+        dropdown_icon_scale = 0.4,
+
+        separator_size = 1,
+        separator_margin = 4,
+        separator_color = 0x553333ff,
 
         accordion_padding = make_inset(all = 4),
         accordion_color = {

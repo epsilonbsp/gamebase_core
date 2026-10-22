@@ -40,6 +40,10 @@ state: struct {
     window_order: [dynamic]u32,
     submitted_window_ids: [dynamic]u32,
 
+    popup_id: u32,
+    was_popup_opened: bool,
+    is_popup_submitted: bool,
+
     open_states: map[u32]bool,
 }
 
