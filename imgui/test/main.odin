@@ -21,7 +21,14 @@ destroy :: proc() {
 is_draggin_scroll: bool
 scroll_offset: f32
 
+Shape :: enum {
+    Circle,
+    Square,
+    Triangle,
+}
+
 widgets: struct {
+    shape: Shape,
     is_checked: bool,
     option: i32,
     drag_i: i32,
@@ -107,6 +114,7 @@ step :: proc() {
         temp.drag_float3("Drag float3", &widgets.drag_f3)
         temp.slider_int("Slider int", &widgets.slider_i, 0, 10)
         temp.slider_float2("Slider float2", &widgets.slider_f2, -1, 1)
+        temp.slider_enum("Slider enum", &widgets.shape)
         temp.input_int("Input int", &widgets.input_i)
         temp.input_float2("Input float2", &widgets.input_f2)
         temp.input_text("Input text", widgets.text_buffer[:], &widgets.text_length)
