@@ -45,7 +45,7 @@ step :: proc() {
     temp.begin_window("Window")
     temp.rect({40, 40}, 0xff0000ff)
     temp.rect({40, 40}, 0xff0000ff)
-    temp.rect({mouse.x, 40}, 0xff0000ff)
+    temp.rect({500, 40}, 0xff0000ff)
     temp.rect({40, 40}, 0xff0000ff)
     temp.rect({40, 40}, 0xff0000ff)
     temp.next_stride()

@@ -13,31 +13,96 @@ Scrollbar_Placement :: enum u8 {
 }
 
 scrollbar_state: struct {
-    is_active: [2]bool,
-    offset: [2]f32,
+    is_active: [Scrollbar_Axis]bool,
+    offset: [Scrollbar_Axis]f32,
 }
 
-get_scrollbar_position :: proc($axis: Scrollbar_Axis, $placement: Scrollbar_Placement, size: f32, box_size: [2]f32, box_position: [2]f32) -> (position: [2]f32) {
-    when axis == .X && placement == .End {
-        position.y = -box_size.y + size
-    } else when axis == .Y && placement == .End {
-        position.x = box_size.x - size
+// Local space has both axes growing positive (right, down), world space is y-up
+local_to_world :: proc(origin: [2]f32, local: [2]f32) -> [2]f32 {
+    return origin + {local.x, -local.y}
+}
+
+scrollbar_axis :: proc(
+    block: ^Block,
+    block_state: ^Block_State,
+    $axis: Scrollbar_Axis,
+    placement: [Scrollbar_Axis]Scrollbar_Placement,
+    is_overflow: [Scrollbar_Axis]bool,
+) {
+    I :: int(axis)
+    J :: 1 - I
+    OTHER :: Scrollbar_Axis(J)
+    // Sign of scroll_offset relative to local space (y offset is negative when scrolled down)
+    SIGN :: f32(1 - 2 * I)
+
+    inner_size := get_block_inner_size(block)
+    content_size := block_state.content_size
+    padding_position := get_block_padding_position(block)
+    padding_size := get_block_padding_size(block)
+    size := style.scrollbar_size
+
+    scroll_max := content_size[I] - inner_size[I]
+    scroll := SIGN * block_state.scroll_offset[I]
+
+    bar_position: [2]f32
+    bar_size: [2]f32
+
+    bar_position[J] = placement[axis] == .Start ? 0 : padding_size[J] - size
+    bar_size[J] = size
+    bar_size[I] = padding_size[I]
+
+    // Leave the corner free for the other scrollbar
+    if is_overflow[OTHER] {
+        bar_size[I] -= size
+
+        if placement[OTHER] == .Start {
+            bar_position[I] = size
+        }
     }
 
-    position += box_position
+    track_position := bar_position + style.scrollbar_padding
+    track_size := bar_size - style.scrollbar_padding * 2
 
-    return
-}
+    thumb_size: [2]f32
+    thumb_size[I] = track_size[I] * (inner_size[I] / content_size[I])
+    thumb_size[J] = track_size[J]
+    thumb_free := track_size[I] - thumb_size[I]
 
-get_scrollbar_size :: proc($axis: Scrollbar_Axis, size: f32, box_size: [2]f32) -> [2]f32 {
-    when axis == .X {
-        return {box_size.x, size}
-    } else when axis == .Y {
-        return {size, box_size.y}
+    thumb_position := track_position
+    thumb_position[I] += scroll / scroll_max * thumb_free
+
+    world_bar_position := local_to_world(padding_position, bar_position)
+    world_thumb_position := local_to_world(padding_position, thumb_position)
+
+    is_hover := is_box_mouse_over(world_thumb_position, thumb_size)
+
+    if is_hover && was_drag_started(.Zero) {
+        scrollbar_state.is_active[axis] = true
+        scrollbar_state.offset[axis] = scroll
     }
+
+    if scrollbar_state.is_active[axis] {
+        delta := SIGN * get_drag_delta(.Zero)[I] * (scroll_max / thumb_free)
+
+        scroll = clamp(scrollbar_state.offset[axis] + delta, 0, scroll_max)
+    } else if io.wheel_delta[I] != 0 && is_box_mouse_over(get_block_inner_position(block), inner_size) {
+        scroll = clamp(scroll + SIGN * io.wheel_delta[I] * 10, 0, scroll_max)
+    }
+
+    if was_drag_ended(.Zero) {
+        scrollbar_state.is_active[axis] = false
+        scrollbar_state.offset[axis] = 0
+    }
+
+    block_state.scroll_offset[I] = SIGN * scroll
+
+    action := make_action(is_hover, scrollbar_state.is_active[axis])
+
+    imd.draw_2d_rect_tl(world_bar_position, bar_size, style.scrollbar_color)
+    imd.draw_2d_rect_tl(world_thumb_position, thumb_size, get_action_color(action, style.thumb_color))
 }
 
-scrollbar_axis :: proc($axis: Scrollbar_Axis, $placement: Scrollbar_Placement) {
+scrollbar :: proc(x_placement := Scrollbar_Placement.End, y_placement := Scrollbar_Placement.End) {
     block := get_block_pointer()
     block_state, block_state_ok := get_block_state_pointer(block.identifier)
 
@@ -48,135 +113,36 @@ scrollbar_axis :: proc($axis: Scrollbar_Axis, $placement: Scrollbar_Placement) {
     inner_size := get_block_inner_size(block)
     content_size := block_state.content_size
 
-    is_overflow_x := block.overflow_x == .Scroll && content_size.x > inner_size.x
-    is_overflow_y := block.overflow_y == .Scroll && content_size.y > inner_size.y
+    placement := [Scrollbar_Axis]Scrollbar_Placement{
+        .X = x_placement,
+        .Y = y_placement,
+    }
 
-    padding_position := get_block_padding_position(block)
-    padding_size := get_block_padding_size(block)
-    scrollbar_position := get_scrollbar_position(axis, placement, style.scrollbar_size, padding_size, padding_position)
-    scrollbar_size := get_scrollbar_size(axis, style.scrollbar_size, padding_size)
+    is_overflow := [Scrollbar_Axis]bool{
+        .X = block.overflow_x == .Scroll && content_size.x > inner_size.x,
+        .Y = block.overflow_y == .Scroll && content_size.y > inner_size.y,
+    }
 
-    imd.draw_2d_rect_tl(scrollbar_position, scrollbar_size, 0x00ff00ff)
-}
-
-scrollbar :: proc() {
-    block := get_block_pointer()
-    block_state, block_state_ok := get_block_state_pointer(block.identifier)
-
-    if block_state_ok {
-        inner_position := get_block_inner_position(block)
-        inner_size := get_block_inner_size(block)
-        content_size := block_state.content_size
-
-        is_overflow := [2]bool{
-            block.overflow_x == .Scroll && content_size.x > inner_size.x,
-            block.overflow_y == .Scroll && content_size.y > inner_size.y,
+    // Reserve space for scrollbars so content does not go underneath them
+    if is_overflow[.X] {
+        switch placement[.X] {
+        case .Start: block.padding.top += style.scrollbar_size
+        case .End: block.padding.bottom += style.scrollbar_size
         }
-        is_overflow_both := is_overflow.x && is_overflow.y
+    }
 
-        if is_overflow.x {
-            block.padding.bottom += style.scrollbar_size
+    if is_overflow[.Y] {
+        switch placement[.Y] {
+        case .Start: block.padding.left += style.scrollbar_size
+        case .End: block.padding.right += style.scrollbar_size
         }
+    }
 
-        if is_overflow.y {
-            block.padding.right += style.scrollbar_size
-        }
+    if is_overflow[.X] {
+        scrollbar_axis(block, block_state, .X, placement, is_overflow)
+    }
 
-        inner_size = get_block_inner_size(block)
-
-        if is_overflow.x {
-            scroll_offset := block_state.scroll_offset.x
-            scroll_offset_max := content_size.x - inner_size.x
-
-            scrollbar_position := block.position + {block.border.left, -block.size.y + block.border.bottom + style.scrollbar_size}
-            scrollbar_size := [2]f32{block.size.x - block.border.left - block.border.right, style.scrollbar_size}
-
-            if is_overflow_both {
-                scrollbar_size.x -= style.scrollbar_size
-            }
-
-            track_position := scrollbar_position + {style.scrollbar_padding, -style.scrollbar_padding}
-            track_size := scrollbar_size - style.scrollbar_padding * 2
-
-            thumb_length := track_size.x * (inner_size.x / content_size.x)
-            thumb_height := track_size.y
-
-            thumb_position := track_position + {scroll_offset / scroll_offset_max * (track_size.x - thumb_length), 0}
-            thumb_size := [2]f32{thumb_length, thumb_height}
-
-            is_hover := is_box_mouse_over(thumb_position, thumb_size)
-            is_active := scrollbar_state.is_active.x
-            action := make_action(is_hover, is_active)
-
-            if is_hover && was_drag_started(.Zero) {
-                scrollbar_state.is_active.x = true
-                scrollbar_state.offset.x = scroll_offset
-            }
-
-            if scrollbar_state.is_active.x {
-                delta := get_drag_delta(.Zero).x * (scroll_offset_max / (track_size.x - thumb_length))
-
-                block_state.scroll_offset.x = clamp(scrollbar_state.offset.x + delta, 0, content_size.x - inner_size.x)
-            }
-
-            if was_drag_ended(.Zero) {
-                scrollbar_state.is_active.x = false
-                scrollbar_state.offset.x = 0
-            }
-
-
-            imd.draw_2d_rect_tl(scrollbar_position, scrollbar_size, style.scrollbar_color)
-            imd.draw_2d_rect_tl(thumb_position, thumb_size, get_action_color(action, style.thumb_color))
-        }
-
-        if is_overflow.y {
-            scroll_offset := block_state.scroll_offset.y
-            scroll_offset_max := content_size.y - inner_size.y
-
-            scrollbar_position := block.position + {block.size.x - block.border.right - style.scrollbar_size, -block.border.top}
-            scrollbar_size := [2]f32{style.scrollbar_size, block.size.y - block.border.top - block.border.bottom}
-
-            if is_overflow_both {
-                scrollbar_size.y -= style.scrollbar_size
-            }
-
-            track_position := scrollbar_position + {style.scrollbar_padding, -style.scrollbar_padding}
-            track_size := scrollbar_size - style.scrollbar_padding * 2
-
-            thumb_width := track_size.x
-            thumb_length := track_size.y * (inner_size.y / content_size.y)
-
-            thumb_position := track_position + {0, scroll_offset / scroll_offset_max * (track_size.y - thumb_length)}
-            thumb_size := [2]f32{thumb_width, thumb_length}
-
-            if is_box_mouse_over(thumb_position, thumb_size) && was_drag_started(.Zero) {
-                scrollbar_state.is_active.y = true
-                scrollbar_state.offset.y = scroll_offset
-            }
-
-            if is_box_mouse_over(inner_position, inner_size) && io.wheel_delta.y != 0 {
-                delta := io.wheel_delta.y * 10
-
-                block_state.scroll_offset.y = clamp(block_state.scroll_offset.y + delta, -content_size.y + inner_size.y, 0)
-            }
-
-            if scrollbar_state.is_active.y {
-                delta := get_drag_delta(.Zero).y * (scroll_offset_max / (track_size.y - thumb_length))
-
-                block_state.scroll_offset.y = clamp(scrollbar_state.offset.y + delta, -content_size.y + inner_size.y, 0)
-            }
-
-            if was_drag_ended(.Zero) {
-                scrollbar_state.is_active.y = false
-                scrollbar_state.offset.y = 0
-            }
-
-            is_hover := is_box_mouse_over(thumb_position, thumb_size)
-            is_active := scrollbar_state.is_active.y
-            action := make_action(is_hover, is_active)
-
-            imd.draw_2d_rect_tl(scrollbar_position, scrollbar_size, style.scrollbar_color)
-            imd.draw_2d_rect_tl(thumb_position, thumb_size, get_action_color(action, style.thumb_color))
-        }
+    if is_overflow[.Y] {
+        scrollbar_axis(block, block_state, .Y, placement, is_overflow)
     }
 }
