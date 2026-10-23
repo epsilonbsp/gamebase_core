@@ -201,7 +201,7 @@ push_primitive_instance :: proc(type: Primitive_Type) -> ^Primitive_Instance {
     check_command(.Primitive, primitive_drawer.shader)
 
     range := primitive_drawer.ranges[type]
-    append(&primitive_drawer.instances, Primitive_Instance{range = {range.first, range.count}})
+    append(&primitive_drawer.instances, {range = {range.first, range.count}})
     primitive_drawer.instances_end = i32(len(primitive_drawer.instances))
 
     return &primitive_drawer.instances[len(primitive_drawer.instances) - 1]
@@ -211,47 +211,47 @@ generate_box_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex) -> (range: 
     range.first = u32(len(vertices))
 
     append(vertices,
-        Primitive_Vertex{{-1, -1, -1}, {}, {-1, 0, 0}, {1, 1, 0}},
-        Primitive_Vertex{{-1, -1,  1}, {}, {-1, 0, 0}, {0, 2, 0}},
-        Primitive_Vertex{{-1,  1,  1}, {}, {-1, 0, 0}, {0, 1, 1}},
-        Primitive_Vertex{{-1, -1, -1}, {}, {-1, 0, 0}, {1, 0, 1}},
-        Primitive_Vertex{{-1,  1,  1}, {}, {-1, 0, 0}, {0, 1, 1}},
-        Primitive_Vertex{{-1,  1, -1}, {}, {-1, 0, 0}, {0, 0, 2}},
+        {{-1, -1, -1}, {}, {-1, 0, 0}, {1, 1, 0}},
+        {{-1, -1,  1}, {}, {-1, 0, 0}, {0, 2, 0}},
+        {{-1,  1,  1}, {}, {-1, 0, 0}, {0, 1, 1}},
+        {{-1, -1, -1}, {}, {-1, 0, 0}, {1, 0, 1}},
+        {{-1,  1,  1}, {}, {-1, 0, 0}, {0, 1, 1}},
+        {{-1,  1, -1}, {}, {-1, 0, 0}, {0, 0, 2}},
 
-        Primitive_Vertex{{ 1, -1,  1}, {}, {1, 0, 0}, {1, 1, 0}},
-        Primitive_Vertex{{ 1, -1, -1}, {}, {1, 0, 0}, {0, 2, 0}},
-        Primitive_Vertex{{ 1,  1, -1}, {}, {1, 0, 0}, {0, 1, 1}},
-        Primitive_Vertex{{ 1, -1,  1}, {}, {1, 0, 0}, {1, 0, 1}},
-        Primitive_Vertex{{ 1,  1, -1}, {}, {1, 0, 0}, {0, 1, 1}},
-        Primitive_Vertex{{ 1,  1,  1}, {}, {1, 0, 0}, {0, 0, 2}},
+        {{ 1, -1,  1}, {}, {1, 0, 0}, {1, 1, 0}},
+        {{ 1, -1, -1}, {}, {1, 0, 0}, {0, 2, 0}},
+        {{ 1,  1, -1}, {}, {1, 0, 0}, {0, 1, 1}},
+        {{ 1, -1,  1}, {}, {1, 0, 0}, {1, 0, 1}},
+        {{ 1,  1, -1}, {}, {1, 0, 0}, {0, 1, 1}},
+        {{ 1,  1,  1}, {}, {1, 0, 0}, {0, 0, 2}},
 
-        Primitive_Vertex{{-1, -1, -1}, {}, {0, -1, 0}, {1, 1, 0}},
-        Primitive_Vertex{{ 1, -1, -1}, {}, {0, -1, 0}, {0, 2, 0}},
-        Primitive_Vertex{{ 1, -1,  1}, {}, {0, -1, 0}, {0, 1, 1}},
-        Primitive_Vertex{{-1, -1, -1}, {}, {0, -1, 0}, {1, 0, 1}},
-        Primitive_Vertex{{ 1, -1,  1}, {}, {0, -1, 0}, {0, 1, 1}},
-        Primitive_Vertex{{-1, -1,  1}, {}, {0, -1, 0}, {0, 0, 2}},
+        {{-1, -1, -1}, {}, {0, -1, 0}, {1, 1, 0}},
+        {{ 1, -1, -1}, {}, {0, -1, 0}, {0, 2, 0}},
+        {{ 1, -1,  1}, {}, {0, -1, 0}, {0, 1, 1}},
+        {{-1, -1, -1}, {}, {0, -1, 0}, {1, 0, 1}},
+        {{ 1, -1,  1}, {}, {0, -1, 0}, {0, 1, 1}},
+        {{-1, -1,  1}, {}, {0, -1, 0}, {0, 0, 2}},
 
-        Primitive_Vertex{{-1,  1,  1}, {}, {0, 1, 0}, {1, 1, 0}},
-        Primitive_Vertex{{ 1,  1,  1}, {}, {0, 1, 0}, {0, 2, 0}},
-        Primitive_Vertex{{ 1,  1, -1}, {}, {0, 1, 0}, {0, 1, 1}},
-        Primitive_Vertex{{-1,  1,  1}, {}, {0, 1, 0}, {1, 0, 1}},
-        Primitive_Vertex{{ 1,  1, -1}, {}, {0, 1, 0}, {0, 1, 1}},
-        Primitive_Vertex{{-1,  1, -1}, {}, {0, 1, 0}, {0, 0, 2}},
+        {{-1,  1,  1}, {}, {0, 1, 0}, {1, 1, 0}},
+        {{ 1,  1,  1}, {}, {0, 1, 0}, {0, 2, 0}},
+        {{ 1,  1, -1}, {}, {0, 1, 0}, {0, 1, 1}},
+        {{-1,  1,  1}, {}, {0, 1, 0}, {1, 0, 1}},
+        {{ 1,  1, -1}, {}, {0, 1, 0}, {0, 1, 1}},
+        {{-1,  1, -1}, {}, {0, 1, 0}, {0, 0, 2}},
 
-        Primitive_Vertex{{-1, -1,  1}, {}, {0, 0, 1}, {1, 1, 0}},
-        Primitive_Vertex{{ 1, -1,  1}, {}, {0, 0, 1}, {0, 2, 0}},
-        Primitive_Vertex{{ 1,  1,  1}, {}, {0, 0, 1}, {0, 1, 1}},
-        Primitive_Vertex{{-1, -1,  1}, {}, {0, 0, 1}, {1, 0, 1}},
-        Primitive_Vertex{{ 1,  1,  1}, {}, {0, 0, 1}, {0, 1, 1}},
-        Primitive_Vertex{{-1,  1,  1}, {}, {0, 0, 1}, {0, 0, 2}},
+        {{-1, -1,  1}, {}, {0, 0, 1}, {1, 1, 0}},
+        {{ 1, -1,  1}, {}, {0, 0, 1}, {0, 2, 0}},
+        {{ 1,  1,  1}, {}, {0, 0, 1}, {0, 1, 1}},
+        {{-1, -1,  1}, {}, {0, 0, 1}, {1, 0, 1}},
+        {{ 1,  1,  1}, {}, {0, 0, 1}, {0, 1, 1}},
+        {{-1,  1,  1}, {}, {0, 0, 1}, {0, 0, 2}},
 
-        Primitive_Vertex{{ 1, -1, -1}, {}, {0, 0, -1}, {1, 1, 0}},
-        Primitive_Vertex{{-1, -1, -1}, {}, {0, 0, -1}, {0, 2, 0}},
-        Primitive_Vertex{{-1,  1, -1}, {}, {0, 0, -1}, {0, 1, 1}},
-        Primitive_Vertex{{ 1, -1, -1}, {}, {0, 0, -1}, {1, 0, 1}},
-        Primitive_Vertex{{-1,  1, -1}, {}, {0, 0, -1}, {0, 1, 1}},
-        Primitive_Vertex{{ 1,  1, -1}, {}, {0, 0, -1}, {0, 0, 2}},
+        {{ 1, -1, -1}, {}, {0, 0, -1}, {1, 1, 0}},
+        {{-1, -1, -1}, {}, {0, 0, -1}, {0, 2, 0}},
+        {{-1,  1, -1}, {}, {0, 0, -1}, {0, 1, 1}},
+        {{ 1, -1, -1}, {}, {0, 0, -1}, {1, 0, 1}},
+        {{-1,  1, -1}, {}, {0, 0, -1}, {0, 1, 1}},
+        {{ 1,  1, -1}, {}, {0, 0, -1}, {0, 0, 2}},
     )
 
     range.count = u32(len(vertices)) - range.first
@@ -276,9 +276,9 @@ generate_sphere_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, segments
         p1 := [3]f32{r * glm.cos(phi1), y, r * glm.sin(phi1)}
 
         append(vertices,
-            Primitive_Vertex{{0, 1, 0}, {}, {0, 1, 0}, {1, 0, 0}},
-            Primitive_Vertex{p1, {}, p1, {0, 1, 0}},
-            Primitive_Vertex{p0, {}, p0, {0, 0, 1}},
+            {{0, 1, 0}, {}, {0, 1, 0}, {1, 0, 0}},
+            {p1, {}, p1, {0, 1, 0}},
+            {p0, {}, p0, {0, 0, 1}},
         )
     }
 
@@ -299,13 +299,13 @@ generate_sphere_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, segments
             p11 := [3]f32{r1 * glm.cos(phi1), y1, r1 * glm.sin(phi1)}
 
             append(vertices,
-                Primitive_Vertex{p00, {}, p00, {1, 1, 0}},
-                Primitive_Vertex{p01, {}, p01, {0, 2, 0}},
-                Primitive_Vertex{p11, {}, p11, {0, 1, 1}},
+                {p00, {}, p00, {1, 1, 0}},
+                {p01, {}, p01, {0, 2, 0}},
+                {p11, {}, p11, {0, 1, 1}},
 
-                Primitive_Vertex{p00, {}, p00, {1, 0, 1}},
-                Primitive_Vertex{p11, {}, p11, {0, 1, 1}},
-                Primitive_Vertex{p10, {}, p10, {0, 0, 2}},
+                {p00, {}, p00, {1, 0, 1}},
+                {p11, {}, p11, {0, 1, 1}},
+                {p10, {}, p10, {0, 0, 2}},
             )
         }
     }
@@ -322,9 +322,9 @@ generate_sphere_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, segments
         p1 := [3]f32{r * glm.cos(phi1), y, r * glm.sin(phi1)}
 
         append(vertices,
-            Primitive_Vertex{{0, -1, 0}, {}, {0, -1, 0}, {1, 0, 0}},
-            Primitive_Vertex{p0, {}, p0, {0, 1, 0}},
-            Primitive_Vertex{p1, {}, p1, {0, 0, 1}},
+            {{0, -1, 0}, {}, {0, -1, 0}, {1, 0, 0}},
+            {p0, {}, p0, {0, 1, 0}},
+            {p1, {}, p1, {0, 0, 1}},
         )
     }
 
@@ -351,9 +351,9 @@ generate_capsule_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, segment
         d1 := [3]f32{r * glm.cos(phi1), y, r * glm.sin(phi1)}
 
         append(vertices,
-            Primitive_Vertex{{0, 1, 0}, {0, 1, 0}, {0, 1, 0}, {1, 0, 0}},
-            Primitive_Vertex{{0, 1, 0}, d1, d1, {0, 1, 0}},
-            Primitive_Vertex{{0, 1, 0}, d0, d0, {0, 0, 1}},
+            {{0, 1, 0}, {0, 1, 0}, {0, 1, 0}, {1, 0, 0}},
+            {{0, 1, 0}, d1, d1, {0, 1, 0}},
+            {{0, 1, 0}, d0, d0, {0, 0, 1}},
         )
     }
 
@@ -374,13 +374,13 @@ generate_capsule_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, segment
             d11 := [3]f32{r1 * glm.cos(phi1), y1, r1 * glm.sin(phi1)}
 
             append(vertices,
-                Primitive_Vertex{{0, 1, 0}, d00, d00, {1, 1, 0}},
-                Primitive_Vertex{{0, 1, 0}, d01, d01, {0, 2, 0}},
-                Primitive_Vertex{{0, 1, 0}, d11, d11, {0, 1, 1}},
+                {{0, 1, 0}, d00, d00, {1, 1, 0}},
+                {{0, 1, 0}, d01, d01, {0, 2, 0}},
+                {{0, 1, 0}, d11, d11, {0, 1, 1}},
 
-                Primitive_Vertex{{0, 1, 0}, d00, d00, {1, 0, 1}},
-                Primitive_Vertex{{0, 1, 0}, d11, d11, {0, 1, 1}},
-                Primitive_Vertex{{0, 1, 0}, d10, d10, {0, 0, 2}},
+                {{0, 1, 0}, d00, d00, {1, 0, 1}},
+                {{0, 1, 0}, d11, d11, {0, 1, 1}},
+                {{0, 1, 0}, d10, d10, {0, 0, 2}},
             )
         }
     }
@@ -393,13 +393,13 @@ generate_capsule_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, segment
         dir1 := [3]f32{glm.cos(phi1), 0, glm.sin(phi1)}
 
         append(vertices,
-            Primitive_Vertex{{0, 1, 0}, dir0, dir0, {1, 1, 0}},
-            Primitive_Vertex{{0, 1, 0}, dir1, dir1, {0, 2, 0}},
-            Primitive_Vertex{{0, -1, 0}, dir1, dir1, {0, 1, 1}},
+            {{0, 1, 0}, dir0, dir0, {1, 1, 0}},
+            {{0, 1, 0}, dir1, dir1, {0, 2, 0}},
+            {{0, -1, 0}, dir1, dir1, {0, 1, 1}},
 
-            Primitive_Vertex{{0, 1, 0}, dir0, dir0, {1, 0, 1}},
-            Primitive_Vertex{{0, -1, 0}, dir1, dir1, {0, 1, 1}},
-            Primitive_Vertex{{0, -1, 0}, dir0, dir0, {0, 0, 2}},
+            {{0, 1, 0}, dir0, dir0, {1, 0, 1}},
+            {{0, -1, 0}, dir1, dir1, {0, 1, 1}},
+            {{0, -1, 0}, dir0, dir0, {0, 0, 2}},
         )
     }
 
@@ -420,13 +420,13 @@ generate_capsule_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, segment
             d11 := [3]f32{r1 * glm.cos(phi1), -y1, r1 * glm.sin(phi1)}
 
             append(vertices,
-                Primitive_Vertex{{0, -1, 0}, d00, d00, {1, 1, 0}},
-                Primitive_Vertex{{0, -1, 0}, d11, d11, {0, 1, 1}},
-                Primitive_Vertex{{0, -1, 0}, d01, d01, {0, 2, 0}},
+                {{0, -1, 0}, d00, d00, {1, 1, 0}},
+                {{0, -1, 0}, d11, d11, {0, 1, 1}},
+                {{0, -1, 0}, d01, d01, {0, 2, 0}},
 
-                Primitive_Vertex{{0, -1, 0}, d00, d00, {1, 0, 1}},
-                Primitive_Vertex{{0, -1, 0}, d10, d10, {0, 0, 2}},
-                Primitive_Vertex{{0, -1, 0}, d11, d11, {0, 1, 1}},
+                {{0, -1, 0}, d00, d00, {1, 0, 1}},
+                {{0, -1, 0}, d10, d10, {0, 0, 2}},
+                {{0, -1, 0}, d11, d11, {0, 1, 1}},
             )
         }
     }
@@ -443,9 +443,9 @@ generate_capsule_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, segment
         d1 := [3]f32{r * glm.cos(phi1), -y, r * glm.sin(phi1)}
 
         append(vertices,
-            Primitive_Vertex{{0, -1, 0}, {0, -1, 0}, {0, -1, 0}, {1, 0, 0}},
-            Primitive_Vertex{{0, -1, 0}, d0, d0, {0, 1, 0}},
-            Primitive_Vertex{{0, -1, 0}, d1, d1, {0, 0, 1}},
+            {{0, -1, 0}, {0, -1, 0}, {0, -1, 0}, {1, 0, 0}},
+            {{0, -1, 0}, d0, d0, {0, 1, 0}},
+            {{0, -1, 0}, d1, d1, {0, 0, 1}},
         )
     }
 
@@ -475,13 +475,13 @@ generate_cylinder_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, segmen
         top1 := [3]f32{x1, 1, z1}
 
         append(vertices,
-            Primitive_Vertex{bottom0, {}, n0, {1, 1, 0}},
-            Primitive_Vertex{top1,    {}, n1, {0, 1, 1}},
-            Primitive_Vertex{bottom1, {}, n1, {0, 2, 0}},
+            {bottom0, {}, n0, {1, 1, 0}},
+            {top1,    {}, n1, {0, 1, 1}},
+            {bottom1, {}, n1, {0, 2, 0}},
 
-            Primitive_Vertex{bottom0, {}, n0, {1, 0, 1}},
-            Primitive_Vertex{top0,    {}, n0, {0, 0, 2}},
-            Primitive_Vertex{top1,    {}, n1, {0, 1, 1}},
+            {bottom0, {}, n0, {1, 0, 1}},
+            {top0,    {}, n0, {0, 0, 2}},
+            {top1,    {}, n1, {0, 1, 1}},
         )
     }
 
@@ -493,9 +493,9 @@ generate_cylinder_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, segmen
         x1, z1 := glm.cos(a1), glm.sin(a1)
 
         append(vertices,
-            Primitive_Vertex{{0, -1, 0}, {}, {0, -1, 0}, {1, 1, 1}},
-            Primitive_Vertex{{x0, -1, z0}, {}, {0, -1, 0}, {0, 2, 1}},
-            Primitive_Vertex{{x1, -1, z1}, {}, {0, -1, 0}, {0, 1, 2}},
+            {{0, -1, 0}, {}, {0, -1, 0}, {1, 1, 1}},
+            {{x0, -1, z0}, {}, {0, -1, 0}, {0, 2, 1}},
+            {{x1, -1, z1}, {}, {0, -1, 0}, {0, 1, 2}},
         )
     }
 
@@ -507,9 +507,9 @@ generate_cylinder_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, segmen
         x1, z1 := glm.cos(a1), glm.sin(a1)
 
         append(vertices,
-            Primitive_Vertex{{0, 1, 0}, {}, {0, 1, 0}, {1, 1, 1}},
-            Primitive_Vertex{{x1, 1, z1}, {}, {0, 1, 0}, {0, 2, 1}},
-            Primitive_Vertex{{x0, 1, z0}, {}, {0, 1, 0}, {0, 1, 2}},
+            {{0, 1, 0}, {}, {0, 1, 0}, {1, 1, 1}},
+            {{x1, 1, z1}, {}, {0, 1, 0}, {0, 2, 1}},
+            {{x0, 1, z0}, {}, {0, 1, 0}, {0, 1, 2}},
         )
     }
 
@@ -535,9 +535,9 @@ generate_cone_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, segments: 
         n_apex := glm.normalize(n0 + n1)
 
         append(vertices,
-            Primitive_Vertex{{x0, -1, z0}, {}, n0, {1, 0, 0}},
-            Primitive_Vertex{{0, 1, 0}, {}, n_apex, {0, 0, 1}},
-            Primitive_Vertex{{x1, -1, z1}, {}, n1, {0, 1, 0}},
+            {{x0, -1, z0}, {}, n0, {1, 0, 0}},
+            {{0, 1, 0}, {}, n_apex, {0, 0, 1}},
+            {{x1, -1, z1}, {}, n1, {0, 1, 0}},
         )
     }
 
@@ -549,9 +549,9 @@ generate_cone_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, segments: 
         x1, z1 := glm.cos(a1), glm.sin(a1)
 
         append(vertices,
-            Primitive_Vertex{{0, -1, 0}, {}, {0, -1, 0}, {1, 1, 1}},
-            Primitive_Vertex{{x0, -1, z0}, {}, {0, -1, 0}, {0, 2, 1}},
-            Primitive_Vertex{{x1, -1, z1}, {}, {0, -1, 0}, {0, 1, 2}},
+            {{0, -1, 0}, {}, {0, -1, 0}, {1, 1, 1}},
+            {{x0, -1, z0}, {}, {0, -1, 0}, {0, 2, 1}},
+            {{x1, -1, z1}, {}, {0, -1, 0}, {0, 1, 2}},
         )
     }
 
@@ -579,13 +579,13 @@ generate_cone_frustum_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, se
         bottom1 := [3]f32{x1, -1, z1}
 
         append(vertices,
-            Primitive_Vertex{bottom0, {}, n0, {1, 1, 0}},
-            Primitive_Vertex{{0, 1, 0}, n1, n1, {0, 1, 1}},
-            Primitive_Vertex{bottom1, {}, n1, {0, 2, 0}},
+            {bottom0, {}, n0, {1, 1, 0}},
+            {{0, 1, 0}, n1, n1, {0, 1, 1}},
+            {bottom1, {}, n1, {0, 2, 0}},
 
-            Primitive_Vertex{bottom0, {}, n0, {1, 0, 1}},
-            Primitive_Vertex{{0, 1, 0}, n0, n0, {0, 0, 2}},
-            Primitive_Vertex{{0, 1, 0}, n1, n1, {0, 1, 1}},
+            {bottom0, {}, n0, {1, 0, 1}},
+            {{0, 1, 0}, n0, n0, {0, 0, 2}},
+            {{0, 1, 0}, n1, n1, {0, 1, 1}},
         )
     }
 
@@ -597,9 +597,9 @@ generate_cone_frustum_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, se
         x1, z1 := glm.cos(a1), glm.sin(a1)
 
         append(vertices,
-            Primitive_Vertex{{0, -1, 0}, {}, {0, -1, 0}, {1, 1, 1}},
-            Primitive_Vertex{{x0, -1, z0}, {}, {0, -1, 0}, {0, 2, 1}},
-            Primitive_Vertex{{x1, -1, z1}, {}, {0, -1, 0}, {0, 1, 2}},
+            {{0, -1, 0}, {}, {0, -1, 0}, {1, 1, 1}},
+            {{x0, -1, z0}, {}, {0, -1, 0}, {0, 2, 1}},
+            {{x1, -1, z1}, {}, {0, -1, 0}, {0, 1, 2}},
         )
     }
 
@@ -611,9 +611,9 @@ generate_cone_frustum_primitive :: proc(vertices: ^[dynamic]Primitive_Vertex, se
         x1, z1 := glm.cos(a1), glm.sin(a1)
 
         append(vertices,
-            Primitive_Vertex{{0, 1, 0}, {}, {0, 1, 0}, {1, 1, 1}},
-            Primitive_Vertex{{0, 1, 0}, {x1, 0, z1}, {0, 1, 0}, {0, 2, 1}},
-            Primitive_Vertex{{0, 1, 0}, {x0, 0, z0}, {0, 1, 0}, {0, 1, 2}},
+            {{0, 1, 0}, {}, {0, 1, 0}, {1, 1, 1}},
+            {{0, 1, 0}, {x1, 0, z1}, {0, 1, 0}, {0, 2, 1}},
+            {{0, 1, 0}, {x0, 0, z0}, {0, 1, 0}, {0, 1, 2}},
         )
     }
 

@@ -252,7 +252,7 @@ destroy_style :: proc() {
 }
 
 push_style_var :: proc(pointer: ^$T, value: T) where T == i32 || T == u32 || T == f32 || T == Inset || T == Action_Color || T == Typography {
-    append(&style_vars, Style_Var{
+    append(&style_vars, {
         pointer = pointer,
         value = pointer^,
     })

@@ -114,7 +114,7 @@ get_clip_base :: proc() -> int {
 
 // New layer starts unclipped, clips of the parent layer do not apply inside it
 begin_layer :: proc(layer: u32, owner_id: u32) {
-    append(&state.layer_stack, Layer_Context{
+    append(&state.layer_stack, {
         layer = layer,
         owner_id = owner_id,
         clip_base = len(state.clip_stack),

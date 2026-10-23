@@ -114,7 +114,7 @@ create_vertex_spec :: proc(shader: renderer.Shader_Handle, vertex_buffer_descs: 
         }
 
         for attribute in vertex_buffer_desc.layout.attributes {
-            append(&element_descs, d3d11.INPUT_ELEMENT_DESC{
+            append(&element_descs, {
                 SemanticName = "TEXCOORD",
                 SemanticIndex = semantic_index,
                 Format = get_vertex_attribute_format(attribute.type),

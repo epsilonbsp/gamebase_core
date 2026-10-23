@@ -182,7 +182,7 @@ push_wire_instance :: proc(type: Wire_Type) -> ^Wire_Instance {
     check_command(.Wire, wire_drawer.shader)
 
     range := wire_drawer.ranges[type]
-    append(&wire_drawer.instances, Wire_Instance{range = {range.first, range.count}})
+    append(&wire_drawer.instances, {range = {range.first, range.count}})
     wire_drawer.instances_end = i32(len(wire_drawer.instances))
 
     return &wire_drawer.instances[len(wire_drawer.instances) - 1]
